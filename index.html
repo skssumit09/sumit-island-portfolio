@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sumit's Island — Interactive Portfolio</title>
+  <meta
+    name="description"
+    content="Interactive playable pixel-art island portfolio of Sumit Kumar Sharma — Senior Business Development Executive at IQOL Technologies (AllDoors), Ex-Pin Click &amp; Ex-PhysicsWallah, MBA Candidate."
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="mode-island">
+  <!-- =====================================================
+       INTERACTIVE PIXEL-ART ISLAND VIEW
+       ===================================================== -->
+  <div id="islandView" class="island-view" aria-label="Interactive portfolio island">
+    <canvas id="worldCanvas"></canvas>
+
+    <!-- Floating In-World Building Labels -->
+    <div id="worldLabels" class="world-labels"></div>
+
+    <!-- Top HUD Bar -->
+    <header class="world-topbar">
+      <div class="world-brand">
+        <div class="brand-tile" aria-hidden="true">
+          <canvas id="miniPortrait" width="32" height="32"></canvas>
+        </div>
+        <div class="brand-meta">
+          <div class="brand-title">SUMIT'S ISLAND</div>
+          <div class="brand-stats">
+            <span id="progressText">0/4 rooms</span>
+            <span class="stat-sep">·</span>
+            <span id="orbText" class="orb-counter">★ 0/6 badges</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="world-actions" role="toolbar" aria-label="Island controls">
+        <button type="button" class="hud-btn hud-game" id="gameBtn" aria-pressed="false" title="Play Chai Run Mini-Game (G)">🎮 Play</button>
+        <button type="button" class="hud-btn hud-bike" id="bikeBtn" aria-pressed="false" title="Toggle Motorcycle (B)">🏍 Ride</button>
+        <button type="button" class="hud-btn" id="timeBtn" title="Switch Day, Sunset, or Night">☀ Day</button>
+        <button type="button" class="hud-btn" id="musicBtn" aria-pressed="false">♪ Off</button>
+        <button type="button" class="hud-btn" id="actionBtn">Cheer</button>
+        <button type="button" class="hud-btn" id="helpBtn" aria-expanded="false" aria-controls="helpPopover">Help</button>
+
+        <div class="hud-zoom" role="group" aria-label="Zoom controls">
+          <button type="button" class="hud-btn hud-btn-sm" id="zoomOutBtn" aria-label="Zoom out">−</button>
+          <button type="button" class="hud-btn hud-btn-sm" id="zoomResetBtn">1x</button>
+          <button type="button" class="hud-btn hud-btn-sm" id="zoomInBtn" aria-label="Zoom in">+</button>
+        </div>
+
+        <button type="button" class="hud-btn hud-cmd" id="cmdBtn" title="Command Palette (Ctrl+K)">⌘K</button>
+        <button type="button" class="hud-exit" id="exitBtn">Exit</button>
+      </div>
+    </header>
+
+    <!-- Help Popover -->
+    <div class="help-popover" id="helpPopover" role="dialog" aria-label="Interactive island help" hidden>
+      <div class="help-head">
+        <h3>How to play &amp; explore</h3>
+        <button type="button" class="help-close" id="helpCloseBtn" aria-label="Close help">×</button>
+      </div>
+      <ul>
+        <li><strong>Click anywhere</strong> or use <strong>WASD / Arrows</strong> to explore.</li>
+        <li><strong>🏍 Ride (press B)</strong> to cruise the island faster on a bike (with headlight at night!).</li>
+        <li><strong>♪ Music / Boombox</strong> by the campfire plays mountain road-trip tunes.</li>
+        <li><strong>🎮 Play (press G)</strong> for <strong>Chai Run</strong> — ride the loop collecting ☕ Chai &amp; ★ Stars!</li>
+        <li><strong>Collect all 6 glowing ★ Adventure Badges</strong> for a confetti celebration!</li>
+        <li><strong>Click buildings / labels</strong> to open portfolio rooms · <strong>Esc</strong> closes.</li>
+      </ul>
+      <p class="help-note">Want a classic readable view? Click <strong>Exit</strong> anytime.</p>
+    </div>
+
+    <!-- Bottom-left Hint -->
+    <div class="corner-hint" aria-hidden="true">
+      <span class="hint-dot"></span>
+      <span>CLICK TO MOVE · B: BIKE · G: CHAI RUN · CTRL+K: MENU</span>
+    </div>
+
+    <!-- Active Weather Pill (shown only when snow/rain/festival active) -->
+    <button type="button" class="weather-pill" id="weatherPill" hidden></button>
+
+    <!-- Bottom-right Interactive Mini-map -->
+    <div class="minimap-wrap" aria-label="Island mini-map">
+      <canvas id="minimapCanvas" width="136" height="92"></canvas>
+      <span class="minimap-tag">MAP</span>
+    </div>
+
+    <!-- Mobile Touch D-Pad (shown only on small screens) -->
+    <div class="touch-dpad" aria-label="Touch movement controls">
+      <button type="button" data-dir="up" aria-label="Move up">▲</button>
+      <div class="dpad-mid">
+        <button type="button" data-dir="left" aria-label="Move left">◀</button>
+        <button type="button" data-dir="down" aria-label="Move down">▼</button>
+        <button type="button" data-dir="right" aria-label="Move right">▶</button>
+      </div>
+    </div>
+
+    <!-- Bottom-center Parchment Toast / NPC Speech -->
+    <button type="button" class="world-toast" id="worldToast" hidden></button>
+
+    <!-- Chai Run Mini-Game HUD -->
+    <div class="game-hud" id="gameHud" hidden>
+      <span class="gh-item">SCORE <strong id="ghScore">0</strong></span>
+      <span class="gh-item gh-combo" id="ghComboWrap" hidden><strong id="ghCombo">x2</strong></span>
+      <span class="gh-item">TIME <strong id="ghTime">45s</strong></span>
+      <span class="gh-item">BEST <strong id="ghBest">0</strong></span>
+    </div>
+  </div>
+
+  <!-- =====================================================
+       STANDARD SWISS-EDITORIAL PORTFOLIO VIEW (Exit button)
+       ===================================================== -->
+  <div id="standardView" class="standard-view" hidden>
+    <div class="std-shell">
+      <header class="std-header">
+        <div class="std-brand">
+          <span class="std-monogram">SKS</span>
+          <span class="std-role">Sumit Kumar Sharma · Bengaluru</span>
+        </div>
+        <nav class="std-nav" aria-label="Page sections">
+          <a href="#std-impact">Impact</a>
+          <a href="#std-experience">Experience</a>
+          <a href="#std-voices">Voices</a>
+          <a href="#std-credentials">Credentials</a>
+        </nav>
+        <div class="std-header-actions">
+          <button type="button" class="std-print-btn" id="stdCmdBtn" title="Command Palette (Ctrl+K)">⌘K</button>
+          <button type="button" class="std-print-btn" id="stdPrintBtn">Print PDF</button>
+          <button type="button" class="std-interactive-btn" id="enterIslandBtn">
+            ✦ Play Island
+          </button>
+        </div>
+      </header>
+
+      <section class="std-hero-grid">
+        <div class="std-hero-copy">
+          <span class="editorial-eyebrow">SALES · OPERATIONS · PROGRAM MANAGEMENT</span>
+          <h1>Turning complex ops into <span class="serif-blue">measurable</span> growth.</h1>
+          <p>
+            Senior Business Development Executive at <strong>IQOL Technologies (AllDoors — Resale Team)</strong> and former Area Sales Manager at <strong>Pin Click</strong>. Backed by 4+ years scaling multi-center execution, retention systems, SOPs, and 74+ member training programs at <strong>PhysicsWallah</strong> &amp; <strong>PW Institute of Innovation</strong>. Currently pursuing an <strong>MBA at Manipal University Jaipur (2025–2027)</strong>.
+          </p>
+          <div class="std-cta-row">
+            <button type="button" class="solid-btn" id="stdCopyEmailBtn">Copy Email ↗</button>
+            <a class="outline-btn" href="https://www.linkedin.com/in/sumit-kumar-sharma-337030147/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+            <button type="button" class="outline-btn" data-open-room="credentials">View 12 Certs</button>
+          </div>
+          <div class="std-contact-strip">
+            <span>skssumit09@gmail.com</span>
+            <span>·</span>
+            <span>+91 7717771837</span>
+            <span>·</span>
+            <span>5 Languages</span>
+          </div>
+        </div>
+        <aside class="std-hero-card">
+          <div class="std-portrait-box">
+            <canvas id="stdPortrait" width="128" height="128"></canvas>
+          </div>
+          <div class="std-status-pill">
+            <span class="green-dot"></span>
+            <span>Bengaluru · Open to Remote</span>
+          </div>
+          <p class="std-card-caption">AI-native: <strong>Claude, ChatGPT &amp; Notion AI</strong></p>
+        </aside>
+      </section>
+
+      <section class="std-kpi-strip" aria-label="Key career metrics">
+        <div class="std-kpi"><strong>9</strong><span>Centers Managed (P&amp;L &amp; Ops)</span></div>
+        <div class="std-kpi"><strong>+15%</strong><span>Conversion &amp; Batch Health Uplift</span></div>
+        <div class="std-kpi"><strong>74+</strong><span>Faculty &amp; Members Trained</span></div>
+        <div class="std-kpi"><strong>−30%</strong><span>Reporting TAT via Automation</span></div>
+      </section>
+
+      <section id="std-impact" class="std-section">
+        <div class="std-sec-head">
+          <div>
+            <span class="editorial-eyebrow">01 / Selected Initiatives</span>
+            <h2>Impact built in the field.</h2>
+          </div>
+          <div style="display:flex;gap:0.9rem;align-items:center;flex-wrap:wrap">
+            <button type="button" class="std-text-link" data-open-room="simulator">Ops Simulator ↗</button>
+            <button type="button" class="std-text-link" data-open-room="impact">Open Impact Citadel ↗</button>
+          </div>
+        </div>
+        <div class="std-impact-grid" id="stdImpactGrid"></div>
+      </section>
+
+      <section id="std-experience" class="std-section">
+        <div class="std-sec-head">
+          <div>
+            <span class="editorial-eyebrow">02 / Career Progression</span>
+            <h2>From frontline sales to regional leadership.</h2>
+          </div>
+          <button type="button" class="std-text-link" data-open-room="experience">View all 11 roles ↗</button>
+        </div>
+        <div class="std-timeline" id="stdTimeline"></div>
+      </section>
+
+      <section id="std-voices" class="std-section">
+        <div class="std-sec-head">
+          <div>
+            <span class="editorial-eyebrow">03 / LinkedIn Recommendations</span>
+            <h2>What teammates say.</h2>
+          </div>
+          <a class="std-text-link" href="https://www.linkedin.com/in/sumit-kumar-sharma-337030147/details/recommendations/" target="_blank" rel="noopener noreferrer">All 6 on LinkedIn ↗</a>
+        </div>
+        <div class="std-voices-grid" id="stdVoicesGrid"></div>
+      </section>
+
+      <section id="std-credentials" class="std-section std-bottom-split">
+        <div class="std-panel">
+          <div class="std-sec-head compact">
+            <div>
+              <span class="editorial-eyebrow">04 / Education &amp; Skills</span>
+              <h3>Credentials &amp; Toolkit</h3>
+            </div>
+            <button type="button" class="std-text-link" data-open-room="credentials">All 12 Certs ↗</button>
+          </div>
+          <div id="stdEduList" class="std-edu-list"></div>
+          <div id="stdSkillsRow" class="std-skills-row"></div>
+        </div>
+
+        <button type="button" class="std-panel std-atlas-card tone-sage" data-open-room="travel">
+          <div class="rc-top"><span>05 / INDIA TRAVEL ATLAS</span><span>↗</span></div>
+          <h3>30 Confirmed Cities across 13 States &amp; UTs</h3>
+          <p>Verified city-level travel footprint spanning North, East, West, South &amp; Northeast India — from Kashmir &amp; Meghalaya to Bengaluru &amp; Puri.</p>
+          <div class="std-atlas-tags">
+            <span>Bike Riding</span>
+            <span>Himalayas</span>
+            <span>Road-Trip Music</span>
+          </div>
+        </button>
+      </section>
+
+      <footer class="std-footer">
+        <div class="std-footer-left">
+          <strong>Sumit Kumar Sharma</strong>
+          <span>skssumit09@gmail.com · +91 7717771837 · Bengaluru, India</span>
+        </div>
+        <div class="std-footer-right">
+          <button type="button" class="std-text-link" data-open-room="about">About &amp; Contact</button>
+          <a href="https://www.linkedin.com/in/sumit-kumar-sharma-337030147/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+          <button type="button" class="std-interactive-btn" id="footerIslandBtn">✦ Play Island</button>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- =====================================================
+       SHARED EDITORIAL ROOM MODAL
+       ===================================================== -->
+  <div id="roomModal" class="room-modal" role="dialog" aria-modal="true" aria-labelledby="modalRoomLabel" hidden>
+    <div class="modal-backdrop" id="modalBackdrop"></div>
+    <article class="modal-sheet" id="modalSheet">
+      <div class="modal-topbar">
+        <div class="modal-crumb">
+          <button type="button" class="crumb-back" id="modalBackBtn" hidden>← Back</button>
+          <span class="modal-room-label" id="modalRoomLabel">ROOM</span>
+        </div>
+        <button type="button" class="modal-close" id="modalCloseBtn">
+          CLOSE <span class="esc-key">ESC</span>
+        </button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </article>
+  </div>
+
+  <!-- Command Palette (Ctrl+K / Cmd+K) -->
+  <div id="cmdPalette" class="cmd-palette" role="dialog" aria-modal="true" aria-label="Command palette" hidden>
+    <div class="cmd-backdrop" id="cmdBackdrop"></div>
+    <div class="cmd-dialog">
+      <div class="cmd-input-row">
+        <span class="cmd-icon">⌘</span>
+        <input type="text" id="cmdInput" placeholder="Jump anywhere, trigger Kashmir snow, start Chai Run..." autocomplete="off" />
+        <button type="button" class="cmd-esc" id="cmdCloseBtn">ESC</button>
+      </div>
+      <div class="cmd-list" id="cmdList" role="listbox"></div>
+      <div class="cmd-foot">
+        <span>↑↓ Navigate</span>
+        <span>↵ Run</span>
+        <span>ESC Close</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mini UI Toast -->
+  <div class="ui-toast" id="uiToast" role="status" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
