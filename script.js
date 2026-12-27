@@ -106,7 +106,10 @@ function renderSimulator() {
   if (nextBtn) nextBtn.addEventListener("click", () => { simState.step++; simState.picked = null; renderSimulator(); });
 }
 
-const visitedRooms = new Set();
+const VISITED_KEY = "sumit_visited_rooms", BADGES_KEY = "sumit_collected_badges";
+const loadSavedList = (k) => { try { const v = JSON.parse(localStorage.getItem(k) || "[]"); return Array.isArray(v) ? v : []; } catch { return []; } };
+const saveList = (k, arr) => { try { localStorage.setItem(k, JSON.stringify(arr)); } catch {} };
+const visitedRooms = new Set(loadSavedList(VISITED_KEY));
 let currentRoom = null, currentSubItem = null, pendingRoom = null, guideTipIdx = 0, campfireLit = true, toastClearTimer = null;
 const islandView = document.getElementById("islandView"), standardView = document.getElementById("standardView");
 const roomModal = document.getElementById("roomModal"), modalBody = document.getElementById("modalBody");
@@ -142,11 +145,16 @@ const orbs = [
   { id: "o5", x: 1185, y: 585, label: "5 Languages Spoken", short: "5 Langs", collected: false },
   { id: "o6", x: 720, y: 745, label: "MBA '27 — Lifelong Learner", short: "MBA '27", collected: false }
 ];
+const savedBadges = new Set(loadSavedList(BADGES_KEY));
+orbs.forEach((o) => { if (savedBadges.has(o.id)) o.collected = true; });
 const getCollectedCount = () => orbs.filter((o) => o.collected).length;
 function updateProgress() {
+  saveList(VISITED_KEY, [...visitedRooms]);
+  saveList(BADGES_KEY, orbs.filter((o) => o.collected).map((o) => o.id));
   progressText.textContent = `${visitedRooms.size}/4 rooms`; orbText.textContent = `★ ${getCollectedCount()}/6 badges`;
   document.querySelectorAll(".world-label-btn").forEach((b) => b.classList.toggle("visited", visitedRooms.has(b.dataset.room)));
 }
+updateProgress();
 
 const SPRITES = {};
 function drawPixelPortrait(targetCtx, x, y, scale, bob = 0, cheer = false, facing = 1, idleMood = null) {
@@ -288,7 +296,7 @@ function openRoom(roomKey, subItem = null) {
   }
   if (roomKey === "credentials") {
     modalRoomLabel.textContent = "CREDENTIALS TOWER";
-    modalBody.innerHTML = `<div class="resume-head"><div><span class="editorial-eyebrow">03 / Education, Skills &amp; Certifications</span><h2>Resume &amp; Credentials</h2></div><div class="btn-row"><a class="outline-btn" href="${PROFILE.linkedin}" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><button type="button" class="solid-btn" id="modalPrintBtn">Print / Save PDF ↗</button></div></div><div class="meta-strip-3" style="grid-template-columns: 1fr 1fr;">${PROFILE.education.map((ed) => `<div><h4>${ed.dates}</h4><p><strong>${ed.school}</strong><br/>${ed.degree}</p></div>`).join("")}</div>      <span class="editorial-eyebrow">Core Skills (94 listed on LinkedIn)</span><div style="display:flex;flex-wrap:wrap;gap:0.45rem;margin-bottom:1.6rem;">${PROFILE.skills.map((s) => `<span style="font-family:var(--mono);font-size:0.74rem;padding:0.32rem 0.65rem;border:1px solid var(--ink);background:var(--paper-bright);">${s}</span>`).join("")}</div><span class="editorial-eyebrow">12 Certifications (10 with Verify Links)</span><div class="cert-grid">${PROFILE.certifications.map((c) => `<div class="cert-tile"><h4>${c.title}</h4><span>${c.issuer} · ${c.date}</span>${c.url ? `<a href="${c.url}" target="_blank" rel="noopener noreferrer">Verify credential ↗</a>` : ""}</div>`).join("")}</div>`;
+    modalBody.innerHTML = `<div class="resume-head"><div><span class="editorial-eyebrow">03 / Education, Skills &amp; Certifications</span><h2>Resume &amp; Credentials</h2></div><div class="btn-row"><a class="solid-btn" href="${PROFILE.resumePdf}" download="Sumit_Kumar_Sharma_Resume.pdf">Download PDF ↓</a><a class="outline-btn" href="${PROFILE.linkedin}" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><button type="button" class="outline-btn" id="modalPrintBtn">Print View</button></div></div><div class="meta-strip-3" style="grid-template-columns: 1fr 1fr;">${PROFILE.education.map((ed) => `<div><h4>${ed.dates}</h4><p><strong>${ed.school}</strong><br/>${ed.degree}</p></div>`).join("")}</div>      <span class="editorial-eyebrow">Core Skills (94 listed on LinkedIn)</span><div style="display:flex;flex-wrap:wrap;gap:0.45rem;margin-bottom:1.6rem;">${PROFILE.skills.map((s) => `<span style="font-family:var(--mono);font-size:0.74rem;padding:0.32rem 0.65rem;border:1px solid var(--ink);background:var(--paper-bright);">${s}</span>`).join("")}</div><span class="editorial-eyebrow">12 Certifications (10 with Verify Links)</span><div class="cert-grid">${PROFILE.certifications.map((c) => `<div class="cert-tile"><h4>${c.title}</h4><span>${c.issuer} · ${c.date}</span>${c.url ? `<a href="${c.url}" target="_blank" rel="noopener noreferrer">Verify credential ↗</a>` : ""}</div>`).join("")}</div>`;
     document.getElementById("modalPrintBtn").addEventListener("click", () => window.print());
   }
   if (roomKey === "travel") {
@@ -346,7 +354,7 @@ function openRoom(roomKey, subItem = null) {
   }
   if (roomKey === "about") {
     modalRoomLabel.textContent = "ABOUT COTTAGE";
-    modalBody.innerHTML = `<div class="about-split"><div class="portrait-frame"><canvas id="aboutPortrait" width="128" height="128"></canvas></div><div class="about-copy"><span class="editorial-eyebrow">04 / About Me</span><h2>I turn chaotic operations into predictable student success.</h2><p>I'm <strong>Sumit Kumar Sharma</strong> — an <strong>AI-native</strong> Sales, Operations &amp; Program Management leader currently serving as <strong>Senior Business Development Executive at IQOL Technologies (AllDoors)</strong> (previously Pin Click &amp; PhysicsWallah) and pursuing an MBA at <strong>Manipal University Jaipur (2025–2027)</strong>. I use <strong>Claude, ChatGPT &amp; Notion AI</strong> daily to amplify execution across operations, retention, and team coaching.</p><div class="passions-row"><span class="passion-pill">Bike Riding</span><span class="passion-pill">Himalayas &amp; Travel</span><span class="passion-pill">Music &amp; Road Trips</span></div><p class="lang-strip"><strong>Languages:</strong> ${PROFILE.languages}</p><div class="explorer-bar"><span class="explorer-pill">2,148 Followers · 500+ Connections</span><span class="explorer-pill">Rooms: ${visitedRooms.size}/4</span><span class="explorer-pill">Badges: ★ ${getCollectedCount()}/6</span></div><div class="contact-grid-2x2"><div class="cg-cell"><span>Email (click to copy)</span><button type="button" class="cg-copy-btn" data-copy-val="${PROFILE.email}">${PROFILE.email}</button></div><div class="cg-cell"><span>Mobile (click to copy)</span><button type="button" class="cg-copy-btn" data-copy-val="${PROFILE.phone}">${PROFILE.phone}</button></div><div class="cg-cell"><span>Network</span><a href="${PROFILE.linkedin}" target="_blank" rel="noopener noreferrer">LinkedIn Profile ↗</a></div><div class="cg-cell"><span>Based In</span><strong class="status-inline"><span class="green-dot"></span>Bengaluru · Open to Remote</strong></div></div></div></div>`;
+    modalBody.innerHTML = `<div class="about-split"><div class="portrait-frame"><canvas id="aboutPortrait" width="128" height="128"></canvas></div><div class="about-copy"><span class="editorial-eyebrow">04 / About Me</span><h2>I turn chaotic operations into predictable student success.</h2><p>I'm <strong>Sumit Kumar Sharma</strong> — an <strong>AI-native</strong> Sales, Operations &amp; Program Management leader currently serving as <strong>Senior Business Development Executive at IQOL Technologies (AllDoors)</strong> (previously Pin Click &amp; PhysicsWallah) and pursuing an MBA at <strong>Manipal University Jaipur (2025–2027)</strong>. I use <strong>Claude, ChatGPT &amp; Notion AI</strong> daily to amplify execution across operations, retention, and team coaching.</p><div class="passions-row"><span class="passion-pill">Bike Riding</span><span class="passion-pill">Himalayas &amp; Travel</span><span class="passion-pill">Music &amp; Road Trips</span></div><p class="lang-strip"><strong>Languages:</strong> ${PROFILE.languages}</p><div class="explorer-bar"><span class="explorer-pill">2,148 Followers · 500+ Connections</span><span class="explorer-pill">Rooms: ${visitedRooms.size}/4</span><span class="explorer-pill">Badges: ★ ${getCollectedCount()}/6</span></div><div class="contact-grid-2x2"><div class="cg-cell"><span>Email (click to copy)</span><button type="button" class="cg-copy-btn" data-copy-val="${PROFILE.email}">${PROFILE.email}</button></div><div class="cg-cell"><span>Mobile (click to copy)</span><button type="button" class="cg-copy-btn" data-copy-val="${PROFILE.phone}">${PROFILE.phone}</button></div><div class="cg-cell"><span>Network &amp; Code</span><a href="${PROFILE.linkedin}" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a> · <a href="${PROFILE.github}" target="_blank" rel="noopener noreferrer">GitHub ↗</a></div><div class="cg-cell"><span>Quick Actions</span><a href="${PROFILE.whatsapp}" target="_blank" rel="noopener noreferrer">WhatsApp ↗</a> · <a href="${PROFILE.resumePdf}" download="Sumit_Kumar_Sharma_Resume.pdf">Resume PDF ↓</a></div></div></div></div>`;
     const pCtx = document.getElementById("aboutPortrait").getContext("2d"); pCtx.imageSmoothingEnabled = true; drawPixelPortrait(pCtx, 64, 72, 5.2);
     modalBody.querySelectorAll("[data-copy-val]").forEach((btn) => btn.addEventListener("click", async () => { try { await navigator.clipboard.writeText(btn.dataset.copyVal); showUiToast(`Copied ${btn.dataset.copyVal}`); } catch { showUiToast(btn.dataset.copyVal); } }));
   }
@@ -1273,6 +1281,9 @@ function getCmdActions() {
     { label: player.riding ? "Park Motorcycle (B)" : "Ride Motorcycle (B)", cat: "Island", run: () => { if (islandView.hidden) enterIsland(); toggleBike(); } },
     { label: "Cycle Day / Sunset / Night", cat: "Island", run: () => timeBtn.click() },
     { label: islandView.hidden ? "Switch to Interactive Island" : "Switch to Standard Editorial View", cat: "View", run: () => { if (islandView.hidden) enterIsland(); else document.getElementById("exitBtn").click(); } },
+    { label: `Download Resume PDF`, cat: "Action", run: () => { const a = document.createElement("a"); a.href = PROFILE.resumePdf; a.download = "Sumit_Kumar_Sharma_Resume.pdf"; a.click(); showUiToast("Downloading Resume PDF..."); } },
+    { label: `Chat on WhatsApp`, cat: "Contact", run: () => window.open(PROFILE.whatsapp, "_blank", "noopener") },
+    { label: `Open GitHub Repository`, cat: "Contact", run: () => window.open(PROFILE.github, "_blank", "noopener") },
     { label: `Copy Email (${PROFILE.email})`, cat: "Contact", run: async () => { try { await navigator.clipboard.writeText(PROFILE.email); showUiToast(`Copied ${PROFILE.email}`); } catch { showUiToast(PROFILE.email); } } },
     { label: "Print / Save PDF", cat: "Action", run: () => { if (!islandView.hidden) document.getElementById("exitBtn").click(); setTimeout(() => window.print(), 120); } }
   ];

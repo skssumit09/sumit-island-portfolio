@@ -8,6 +8,38 @@
     name="description"
     content="Interactive playable pixel-art island portfolio of Sumit Kumar Sharma — Senior Business Development Executive at IQOL Technologies (AllDoors), Ex-Pin Click &amp; Ex-PhysicsWallah, MBA Candidate."
   />
+  <link rel="canonical" href="https://asksumit.vercel.app/" />
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+  <meta name="theme-color" content="#347282" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://asksumit.vercel.app/" />
+  <meta property="og:title" content="Sumit Kumar Sharma — Interactive Portfolio" />
+  <meta property="og:description" content="Sales, Operations &amp; Program Management leader (9 centers, +15% uplift, 74+ trained). Explore Sumit's playable Himalayan island, Chai Run mini-game, Ops Simulator &amp; 30-City Travel Atlas." />
+  <meta property="og:image" content="https://asksumit.vercel.app/assets/og-image.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Sumit Kumar Sharma — Interactive Portfolio" />
+  <meta name="twitter:description" content="Playable island portfolio: 9-center ops simulator, Chai Run game, 30-city travel atlas &amp; classic resume view." />
+  <meta name="twitter:image" content="https://asksumit.vercel.app/assets/og-image.jpg" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Sumit Kumar Sharma",
+    "url": "https://asksumit.vercel.app/",
+    "image": "https://asksumit.vercel.app/assets/og-image.jpg",
+    "jobTitle": "Senior Business Development Executive",
+    "worksFor": { "@type": "Organization", "name": "IQOL Technologies (AllDoors)" },
+    "address": { "@type": "PostalAddress", "addressLocality": "Bengaluru", "addressCountry": "IN" },
+    "email": "mailto:skssumit09@gmail.com",
+    "sameAs": [
+      "https://www.linkedin.com/in/sumit-kumar-sharma-337030147/",
+      "https://github.com/skssumit09/sumit-island-portfolio"
+    ]
+  }
+  </script>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body class="mode-island">
@@ -15,7 +47,7 @@
        INTERACTIVE PIXEL-ART ISLAND VIEW
        ===================================================== -->
   <div id="islandView" class="island-view" aria-label="Interactive portfolio island">
-    <canvas id="worldCanvas"></canvas>
+    <canvas id="worldCanvas" aria-label="Interactive pixel-art island world. Click or use WASD and Arrow keys to move, press B for bike, G for Chai Run game."></canvas>
 
     <!-- Floating In-World Building Labels -->
     <div id="worldLabels" class="world-labels"></div>
@@ -83,7 +115,7 @@
 
     <!-- Bottom-right Interactive Mini-map -->
     <div class="minimap-wrap" aria-label="Island mini-map">
-      <canvas id="minimapCanvas" width="136" height="92"></canvas>
+      <canvas id="minimapCanvas" width="136" height="92" aria-label="Interactive island mini-map. Click to teleport there."></canvas>
       <span class="minimap-tag">MAP</span>
     </div>
 
@@ -142,9 +174,11 @@
             Senior Business Development Executive at <strong>IQOL Technologies (AllDoors — Resale Team)</strong> and former Area Sales Manager at <strong>Pin Click</strong>. Backed by 4+ years scaling multi-center execution, retention systems, SOPs, and 74+ member training programs at <strong>PhysicsWallah</strong> &amp; <strong>PW Institute of Innovation</strong>. Currently pursuing an <strong>MBA at Manipal University Jaipur (2025–2027)</strong>.
           </p>
           <div class="std-cta-row">
-            <button type="button" class="solid-btn" id="stdCopyEmailBtn">Copy Email ↗</button>
+            <a class="solid-btn" href="assets/Sumit_Kumar_Sharma_Resume.pdf" download="Sumit_Kumar_Sharma_Resume.pdf">Download Resume ↓</a>
+            <button type="button" class="outline-btn" id="stdCopyEmailBtn">Copy Email ↗</button>
+            <a class="outline-btn" href="https://wa.me/917717771837?text=Hi%20Sumit%2C%20I%20saw%20your%20portfolio%20at%20asksumit.vercel.app" target="_blank" rel="noopener noreferrer">WhatsApp ↗</a>
             <a class="outline-btn" href="https://www.linkedin.com/in/sumit-kumar-sharma-337030147/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
-            <button type="button" class="outline-btn" data-open-room="credentials">View 12 Certs</button>
+            <a class="outline-btn" href="https://github.com/skssumit09/sumit-island-portfolio" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
           </div>
           <div class="std-contact-strip">
             <span>skssumit09@gmail.com</span>
@@ -241,6 +275,9 @@
         </div>
         <div class="std-footer-right">
           <button type="button" class="std-text-link" data-open-room="about">About &amp; Contact</button>
+          <a href="assets/Sumit_Kumar_Sharma_Resume.pdf" download="Sumit_Kumar_Sharma_Resume.pdf">Resume PDF ↓</a>
+          <a href="https://wa.me/917717771837?text=Hi%20Sumit%2C%20I%20saw%20your%20portfolio%20at%20asksumit.vercel.app" target="_blank" rel="noopener noreferrer">WhatsApp ↗</a>
+          <a href="https://github.com/skssumit09/sumit-island-portfolio" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
           <a href="https://www.linkedin.com/in/sumit-kumar-sharma-337030147/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
           <button type="button" class="std-interactive-btn" id="footerIslandBtn">✦ Play Island</button>
         </div>
