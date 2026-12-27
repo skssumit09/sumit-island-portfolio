@@ -400,14 +400,27 @@ document.getElementById("footerIslandBtn").addEventListener("click", enterIsland
 document.getElementById("stdPrintBtn").addEventListener("click", () => window.print());
 document.getElementById("stdCopyEmailBtn").addEventListener("click", async () => { try { await navigator.clipboard.writeText(PROFILE.email); showUiToast(`Copied ${PROFILE.email}`); } catch { showUiToast(PROFILE.email); } });
 const stdContactForm = document.getElementById("stdContactForm");
+const cfStatus = document.getElementById("cfStatus");
+const showCfStatus = (msg) => { if (cfStatus) { cfStatus.textContent = msg; cfStatus.hidden = false; } };
 if (stdContactForm) {
   stdContactForm.addEventListener("submit", (e) => {
     e.preventDefault();
     const n = document.getElementById("cfName").value.trim(), em = document.getElementById("cfEmail").value.trim(), m = document.getElementById("cfMsg").value.trim();
     const subject = encodeURIComponent(`Portfolio Inquiry from ${n}`);
     const body = encodeURIComponent(`Hi Sumit,\n\n${m}\n\n— ${n} (${em})`);
-    window.location.href = `mailto:${PROFILE.email}?subject=${subject}&body=${body}`;
-    showUiToast("Opening email draft...");
+    const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(PROFILE.email)}&su=${subject}&body=${body}`;
+    window.open(gmailUrl, "_blank", "noopener");
+    showCfStatus(`Opened Gmail compose to ${PROFILE.email}. You can also click "Copy Message" below.`);
+    showUiToast("Opening Gmail compose...");
+  });
+}
+const cfCopyBtn = document.getElementById("cfCopyBtn");
+if (cfCopyBtn) {
+  cfCopyBtn.addEventListener("click", async () => {
+    const n = (document.getElementById("cfName")?.value || "").trim(), em = (document.getElementById("cfEmail")?.value || "").trim(), m = (document.getElementById("cfMsg")?.value || "").trim();
+    const txt = `To: ${PROFILE.email}\nSubject: Portfolio Inquiry from ${n || "Visitor"}\n\nHi Sumit,\n\n${m || "(your message)"}\n\n— ${n || "Visitor"} (${em || "your email"})`;
+    try { await navigator.clipboard.writeText(txt); showCfStatus(`Message copied! Paste it into any email app addressed to ${PROFILE.email}.`); showUiToast("Message copied to clipboard!"); }
+    catch { showCfStatus(`Please email ${PROFILE.email} directly.`); showUiToast(PROFILE.email); }
   });
 }
 const cfWaBtn = document.getElementById("cfWhatsappBtn");
