@@ -157,7 +157,33 @@ const ANALYTICS_DEMO = {
     { label: "Escalation Summary", before: 60, after: 40 },
     { label: "Weekly Leadership Deck", before: 120, after: 84 }
   ],
-  csatTrend: [86, 88, 90, 91, 93, 94, 95, 96]
+  csatTrend: [86, 88, 90, 91, 93, 94, 95, 96],
+  projects: [
+    {
+      title: "Real Estate Resale Pipeline Dashboard",
+      tag: "SALES INTELLIGENCE",
+      tools: "Excel · GSheets · CRM · SQL",
+      objective: "Track buyer/seller resale inquiries from first call through site visit, negotiation, and deal closure.",
+      finding: "Synthetic demo identified that follow-ups sent within 2 hours converted 2.1× better than next-day callbacks.",
+      rec: "Set automated SLA nudges at 30 min / 2 hr and prioritize high-intent repeat buyers in the daily standup queue."
+    },
+    {
+      title: "Student Dropout Early-Warning Analysis",
+      tag: "RETENTION ANALYTICS",
+      tools: "GSheets · PivotTables · Power BI · AI SOPs",
+      objective: "Flag at-risk learners 2–3 weeks before churn using attendance dips, test participation, and support tickets.",
+      finding: "Synthetic cohort showed combining 2+ consecutive absences with unresolved tickets captured 78% of churn risk.",
+      rec: "Trigger empathetic SST mentor calls and weekly joint academic + ops reviews on flagged batches."
+    },
+    {
+      title: "Sales Funnel & Conversion Diagnostics",
+      tag: "BUSINESS ANALYTICS",
+      tools: "Excel · Funnel Analysis · Call QA",
+      objective: "Pinpoint stage-by-stage drop-off across Lead → Qualified → Demo/Visit → Enrolled across 4 regions.",
+      finding: "Synthetic audit showed the largest leakage sat between Qualified and Demo completion rather than lead volume.",
+      rec: "Coach consultative objection handling and tighten scheduling confirmations to lift overall conversion +15%."
+    }
+  ]
 };
 
 const SPRITE_DEFS = {

@@ -8,6 +8,12 @@
 let themeIdx = 0;
 let islandWeather = "clear";
 const weatherPill = document.getElementById("weatherPill");
+const timeBtnInit = document.getElementById("timeBtn");
+(() => {
+  const hr = new Date().getHours() + new Date().getMinutes() / 60;
+  themeIdx = (hr >= 17 && hr < 19.5) ? 1 : (hr >= 19.5 || hr < 6) ? 2 : 0;
+  if (timeBtnInit) timeBtnInit.textContent = THEMES[themeIdx].label;
+})();
 
 const weatherDrops = Array.from({ length: 72 }, (_, i) => ({
   x: (i * 197) % 1440,
@@ -24,6 +30,7 @@ function setIslandWeather(mode, jumpToIsland = false) {
   }
   if (mode === "festival" && themeIdx !== 2) { themeIdx = 2; timeBtn.textContent = THEMES[themeIdx].label; }
   if (mode === "coffee" && themeIdx === 2) { themeIdx = 0; timeBtn.textContent = THEMES[themeIdx].label; }
+  if (typeof syncAmbientAudio === "function") syncAmbientAudio();
   if (jumpToIsland) {
     closeModal();
     if (islandView.hidden) { standardView.hidden = true; islandView.hidden = false; document.body.className = "mode-island"; resizeCanvas(); }
@@ -125,6 +132,26 @@ const melodies = [
   { name: "Mountain Breeze", notes: [261.6, 329.6, 392.0, 523.2, 392.0, 329.6, 293.7, 349.2], tempo: 460 },
   { name: "Highway Cruise", notes: [293.7, 369.9, 440.0, 587.3, 493.9, 440.0, 369.9, 329.6], tempo: 390 }
 ];
+let ambientSrc = null, ambientGain = null;
+function stopAmbientAudio() {
+  if (ambientSrc) { try { ambientSrc.stop(); } catch {} ambientSrc = null; }
+  ambientGain = null;
+}
+function syncAmbientAudio() {
+  stopAmbientAudio();
+  if (!musicOn || (islandWeather !== "rain" && islandWeather !== "snow")) return;
+  ensureAudio();
+  if (!audioCtx || audioCtx.state !== "running" || typeof audioCtx.createBuffer !== "function") return;
+  const len = audioCtx.sampleRate * 2, buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+  const data = buf.getChannelData(0);
+  let last = 0;
+  for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; data[i] = islandWeather === "rain" ? w * 0.55 : (last = (last + 0.04 * w) / 1.04) * 2.2; }
+  const src = audioCtx.createBufferSource(); src.buffer = buf; src.loop = true;
+  const filter = audioCtx.createBiquadFilter(); filter.type = "lowpass"; filter.frequency.value = islandWeather === "rain" ? 1350 : 420;
+  const gain = audioCtx.createGain(); gain.gain.value = islandWeather === "rain" ? 0.045 : 0.06;
+  src.connect(filter).connect(gain).connect(audioCtx.destination); src.start();
+  ambientSrc = src; ambientGain = gain;
+}
 function ensureAudio() { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === "suspended") audioCtx.resume(); }
 function playTone(freq, dur = 0.2, vol = 0.032, type = "triangle") {
   if (!audioCtx || audioCtx.state !== "running") return;
@@ -278,7 +305,7 @@ function renderAnalyticsLab(filter = "ALL") {
   const pts = ANALYTICS_DEMO.csatTrend.map((v, i) => ({ x: 40 + i * 68, y: 120 - (v - 82) * 6.2, v }));
   const lineD = pts.map((p, i) => `${i === 0 ? "M" : "L"}${p.x},${p.y}`).join(" ");
   const csatDots = pts.map((p, i) => `<circle cx="${p.x}" cy="${p.y}" r="4.5" fill="${p.v >= 95 ? "#1e9e63" : "#3159c7"}" stroke="#fff" stroke-width="1.5"/><text x="${p.x}" y="${p.y - 9}" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#172018">${p.v}%</text><text x="${p.x}" y="138" font-size="9.5" text-anchor="middle" fill="#596158">W${i + 1}</text>`).join("");
-  modalBody.innerHTML = `<div class="modal-head-split" style="margin-bottom:1rem"><div><span class="editorial-eyebrow">Interactive BI Snapshot</span><h2>Analytics Mini-Lab</h2></div><p>Clean SVG dashboards demonstrating funnel diagnostics, reporting automation, and CSAT retention tracking.</p></div><div class="atlas-toolbar">${["ALL", "FUNNEL", "EFFICIENCY", "RETENTION"].map((k) => `<button type="button" class="atlas-filter${filter === k ? " active" : ""}" data-lab-filter="${k}">${k}</button>`).join("")}</div><div class="lab-grid">${showFunnel ? `<div class="lab-card"><h3>Lead → Enrollment Conversion</h3><p class="lab-sub">Before vs After Funnel Audits (+15% Benchmark)</p><svg class="lab-svg" viewBox="0 0 340 156" role="img" aria-label="Bar chart showing conversion uplift across 4 regions"><line x1="24" y1="130" x2="332" y2="130" stroke="#172018" stroke-width="1.5"/>${funnelBars}</svg><div class="lab-legend"><span><i style="background:#b9c5d0"></i>Before</span><span><i style="background:#3159c7"></i>After Coaching</span></div></div>` : ""}${showTat ? `<div class="lab-card"><h3>Reporting TAT (Minutes)</h3><p class="lab-sub">Manual Sheets vs Automated MIS (−30% Benchmark)</p>${tatRows}<div class="lab-legend"><span><i style="background:#d8cfc0"></i>Manual</span><span><i style="background:#1e9e63"></i>Automated GSheets + AI</span></div></div>` : ""}${showCsat ? `<div class="lab-card wide"><h3>8-Week CSAT &amp; Batch Health Trend</h3><p class="lab-sub">Consistent weekly academic + ops review cadence (95%+ Target)</p><svg class="lab-svg" viewBox="0 0 560 150" role="img" aria-label="Line chart showing CSAT climbing from 86% to 96%"><line x1="26" y1="39.4" x2="536" y2="39.4" stroke="#1e9e63" stroke-dasharray="4 4" stroke-width="1.2"/><text x="538" y="36" font-size="8.5" text-anchor="end" fill="#1e9e63">95% SLA</text><path d="${lineD}" fill="none" stroke="#3159c7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${csatDots}</svg></div>` : ""}</div><p class="lab-note">NOTE: ${ANALYTICS_DEMO.note}</p>`;
+  modalBody.innerHTML = `<div class="modal-head-split" style="margin-bottom:1rem"><div><span class="editorial-eyebrow">Interactive BI Snapshot</span><h2>Analytics Mini-Lab</h2></div><p>Clean SVG dashboards demonstrating funnel diagnostics, reporting automation, and CSAT retention tracking.</p></div><div class="atlas-toolbar">${["ALL", "FUNNEL", "EFFICIENCY", "RETENTION"].map((k) => `<button type="button" class="atlas-filter${filter === k ? " active" : ""}" data-lab-filter="${k}">${k}</button>`).join("")}</div><div class="lab-grid">${showFunnel ? `<div class="lab-card"><h3>Lead → Enrollment Conversion</h3><p class="lab-sub">Before vs After Funnel Audits (+15% Benchmark)</p><svg class="lab-svg" viewBox="0 0 340 156" role="img" aria-label="Bar chart showing conversion uplift across 4 regions"><line x1="24" y1="130" x2="332" y2="130" stroke="#172018" stroke-width="1.5"/>${funnelBars}</svg><div class="lab-legend"><span><i style="background:#b9c5d0"></i>Before</span><span><i style="background:#3159c7"></i>After Coaching</span></div></div>` : ""}${showTat ? `<div class="lab-card"><h3>Reporting TAT (Minutes)</h3><p class="lab-sub">Manual Sheets vs Automated MIS (−30% Benchmark)</p>${tatRows}<div class="lab-legend"><span><i style="background:#d8cfc0"></i>Manual</span><span><i style="background:#1e9e63"></i>Automated GSheets + AI</span></div></div>` : ""}${showCsat ? `<div class="lab-card wide"><h3>8-Week CSAT &amp; Batch Health Trend</h3><p class="lab-sub">Consistent weekly academic + ops review cadence (95%+ Target)</p><svg class="lab-svg" viewBox="0 0 560 150" role="img" aria-label="Line chart showing CSAT climbing from 86% to 96%"><line x1="26" y1="39.4" x2="536" y2="39.4" stroke="#1e9e63" stroke-dasharray="4 4" stroke-width="1.2"/><text x="538" y="36" font-size="8.5" text-anchor="end" fill="#1e9e63">95% SLA</text><path d="${lineD}" fill="none" stroke="#3159c7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${csatDots}</svg></div>` : ""}</div><div class="lab-projects">${(ANALYTICS_DEMO.projects || []).map((pr) => `<article class="lab-proj-card"><span class="lab-proj-tag">${pr.tag}</span><h4>${pr.title}</h4><span class="lab-proj-tools">${pr.tools}</span><p><strong>Objective:</strong> ${pr.objective}</p><p><strong>Finding:</strong> ${pr.finding}</p><p><strong>Action:</strong> ${pr.rec}</p></article>`).join("")}</div><p class="lab-note">NOTE: ${ANALYTICS_DEMO.note}</p>`;
   modalBody.querySelectorAll("[data-lab-filter]").forEach((btn) => btn.addEventListener("click", () => renderAnalyticsLab(btn.dataset.labFilter)));
 }
 
@@ -333,10 +360,22 @@ function openRoom(roomKey, subItem = null) {
       return list.map((t) => `<article class="atlas-card fx-${t.key} ${t.tone}" tabindex="0"><div class="atlas-fx" aria-hidden="true">${t.particles.map((sym, i) => `<span class="fx-p p${i + 1}">${sym}</span>`).join("")}</div><div class="atlas-head"><span class="atlas-region">${t.region}</span><span class="atlas-stamp">${t.count} ${t.count === 1 ? "CITY" : "CITIES"}</span></div><h3>${t.state}</h3><div class="atlas-cities">${t.cities.map((c) => `<span class="atlas-chip">${c}</span>`).join("")}</div>${t.weather ? `<button type="button" class="atlas-weather-btn" data-weather="${t.weather}">✦ ${t.weatherLabel}</button>` : ""}<div class="atlas-mood">✦ ${t.mood}</div></article>`).join("");
     };
     const renderAtlas = () => {
-      modalBody.innerHTML = `<div class="modal-head-split" style="margin-bottom:1rem"><div><span class="editorial-eyebrow">05 / Interactive Travel Footprint</span><h2>30 cities across 13 States &amp; UTs.</h2></div><p>Switch between animated <strong>Passport Cards</strong> and the interactive <strong>India Pin Map</strong>. Trigger live weather moods right on the island.</p></div><div class="atlas-view-bar"><div class="atlas-view-toggle" role="group" aria-label="Atlas view mode"><button type="button" class="${viewMode === "cards" ? "active" : ""}" data-atlas-view="cards">Cards View</button><button type="button" class="${viewMode === "map" ? "active" : ""}" data-atlas-view="map">Map View</button></div>${viewMode === "cards" ? `<div class="atlas-toolbar" style="margin:0">${regions.map((r) => `<button type="button" class="atlas-filter${activeRegion === r ? " active" : ""}" data-region="${r}">${r}${r === "ALL" ? " (13)" : ""}</button>`).join("")}</div>` : `<span class="std-role">Click any pin on the map</span>`}</div>${viewMode === "cards" ? `<div class="atlas-grid" id="atlasGrid">${renderAtlasCards(activeRegion)}</div>` : `<div class="india-map-wrap"><div class="india-map-box"><div class="india-map-stage"><img class="india-map-base" src="assets/india-map.svg" alt="Map of India highlighting 13 visited states and union territories" /><svg class="india-map-pins" viewBox="0 0 456 504" role="img" aria-label="Interactive pins for 13 visited states and union territories">${PROFILE.travelAtlas.map((t) => `<g class="map-pin${selectedState.key === t.key ? " active" : ""}" data-pin="${t.key}" transform="translate(${t.mapX},${t.mapY})"><circle r="11" fill="rgba(255,248,216,0.48)"/><circle class="pin-core" r="${selectedState.key === t.key ? 7.5 : 5.5}" fill="${selectedState.key === t.key ? "#e27d67" : "#3159c7"}" stroke="#fff" stroke-width="2"/><title>${t.state} (${t.count} ${t.count === 1 ? "city" : "cities"})</title></g>`).join("")}</svg></div></div><aside class="map-detail"><span class="atlas-region">${selectedState.region} · ${selectedState.count} ${selectedState.count === 1 ? "CITY" : "CITIES"}</span><h3>${selectedState.state}</h3><div class="atlas-cities">${selectedState.cities.map((c) => `<span class="atlas-chip">${c}</span>`).join("")}</div><p style="margin:0;color:var(--sage-muted);font-size:0.88rem">Signature mood: <strong>${selectedState.mood}</strong></p>${selectedState.weather ? `<button type="button" class="solid-btn" data-weather="${selectedState.weather}">✦ ${selectedState.weatherLabel}</button>` : ""}</aside></div>`}`;
+      const blr = { x: 156.0, y: 387.8 }, jhHub = { x: 264.8, y: 230.1 };
+      const routeArcs = PROFILE.travelAtlas.map((t) => {
+        const hub = (t.region === "SOUTH" || t.region === "WEST") ? blr : jhHub;
+        if (Math.hypot(t.mapX - hub.x, t.mapY - hub.y) < 12) return "";
+        const mx = (hub.x + t.mapX) / 2, my = (hub.y + t.mapY) / 2 - 22;
+        return `<path class="map-arc" d="M${hub.x},${hub.y} Q${mx},${my} ${t.mapX},${t.mapY}" />`;
+      }).join("");
+      modalBody.innerHTML = `<div class="modal-head-split" style="margin-bottom:1rem"><div><span class="editorial-eyebrow">05 / Interactive Travel Footprint</span><h2>30 cities across 13 States &amp; UTs.</h2></div><p>Switch between animated <strong>Passport Cards</strong> and the interactive <strong>India Pin Map</strong> with travel arcs from Bengaluru &amp; Jharkhand.</p></div><div class="atlas-view-bar"><div class="atlas-view-toggle" role="group" aria-label="Atlas view mode"><button type="button" class="${viewMode === "cards" ? "active" : ""}" data-atlas-view="cards">Cards View</button><button type="button" class="${viewMode === "map" ? "active" : ""}" data-atlas-view="map">Map View</button></div>${viewMode === "cards" ? `<div class="atlas-toolbar" style="margin:0">${regions.map((r) => `<button type="button" class="atlas-filter${activeRegion === r ? " active" : ""}" data-region="${r}">${r}${r === "ALL" ? " (13)" : ""}</button>`).join("")}</div>` : `<span class="std-role">Hover or click any pin</span>`}</div>${viewMode === "cards" ? `<div class="atlas-grid" id="atlasGrid">${renderAtlasCards(activeRegion)}</div>` : `<div class="india-map-wrap"><div class="india-map-box"><div class="india-map-stage"><div class="map-tooltip" id="mapTooltip" hidden></div><img class="india-map-base" src="assets/india-map.svg" alt="Map of India highlighting 13 visited states and union territories" /><svg class="india-map-pins" viewBox="0 0 456 504" role="img" aria-label="Interactive pins for 13 visited states and union territories">${routeArcs}${PROFILE.travelAtlas.map((t) => `<g class="map-pin${selectedState.key === t.key ? " active" : ""}" data-pin="${t.key}" data-tip="${t.state} · ${t.count} ${t.count === 1 ? "city" : "cities"}" transform="translate(${t.mapX},${t.mapY})"><circle r="11" fill="rgba(255,248,216,0.48)"/><circle class="pin-core" r="${selectedState.key === t.key ? 7.5 : 5.5}" fill="${selectedState.key === t.key ? "#e27d67" : "#3159c7"}" stroke="#fff" stroke-width="2"/><title>${t.state} (${t.count} ${t.count === 1 ? "city" : "cities"})</title></g>`).join("")}</svg></div></div><aside class="map-detail"><span class="atlas-region">${selectedState.region} · ${selectedState.count} ${selectedState.count === 1 ? "CITY" : "CITIES"}</span><h3>${selectedState.state}</h3><div class="atlas-cities">${selectedState.cities.map((c) => `<span class="atlas-chip">${c}</span>`).join("")}</div><p style="margin:0;color:var(--sage-muted);font-size:0.88rem">Signature mood: <strong>${selectedState.mood}</strong></p>${selectedState.weather ? `<button type="button" class="solid-btn" data-weather="${selectedState.weather}">✦ ${selectedState.weatherLabel}</button>` : ""}</aside></div>`}`;
       modalBody.querySelectorAll("[data-atlas-view]").forEach((b) => b.addEventListener("click", () => { viewMode = b.dataset.atlasView; renderAtlas(); }));
       modalBody.querySelectorAll("[data-region]").forEach((b) => b.addEventListener("click", () => { activeRegion = b.dataset.region; renderAtlas(); }));
-      modalBody.querySelectorAll("[data-pin]").forEach((p) => p.addEventListener("click", () => { selectedState = PROFILE.travelAtlas.find((t) => t.key === p.dataset.pin) || selectedState; renderAtlas(); }));
+      const tipEl = document.getElementById("mapTooltip");
+      modalBody.querySelectorAll("[data-pin]").forEach((p) => {
+        p.addEventListener("click", () => { selectedState = PROFILE.travelAtlas.find((t) => t.key === p.dataset.pin) || selectedState; renderAtlas(); });
+        p.addEventListener("pointerenter", () => { if (tipEl) { tipEl.textContent = p.dataset.tip; tipEl.hidden = false; } });
+        p.addEventListener("pointerleave", () => { if (tipEl) tipEl.hidden = true; });
+      });
       modalBody.querySelectorAll("[data-weather]").forEach((wb) => wb.addEventListener("click", (e) => { e.stopPropagation(); setIslandWeather(wb.dataset.weather, true); }));
     };
     renderAtlas();
@@ -432,10 +471,12 @@ function startMusicTrack() {
   }, track.tempo);
   musicBtn.textContent = `♪ ${track.name.split(" ")[0]}`;
   musicBtn.setAttribute("aria-pressed", "true");
+  syncAmbientAudio();
 }
 function stopMusic() {
   clearInterval(musicInterval);
   musicOn = false;
+  stopAmbientAudio();
   musicBtn.textContent = "♪ Off";
   musicBtn.setAttribute("aria-pressed", "false");
 }
@@ -555,8 +596,12 @@ window.addEventListener("keydown", (e) => {
     if (e.key === "Enter" && cmdFiltered[cmdSelIdx]) { e.preventDefault(); const act = cmdFiltered[cmdSelIdx]; closeCmdPalette(); act.run(); return; }
     return;
   }
-  if (e.key === "Escape") { if (!roomModal.hidden) { if (currentSubItem && currentRoom) openRoom(currentRoom); else closeModal(); } else if (!helpPopover.hidden) toggleHelp(false); return; }
+  if (e.key === "Escape") { if (jarvisHud && !jarvisHud.hidden) { closeJarvis(); return; } if (!roomModal.hidden) { if (currentSubItem && currentRoom) openRoom(currentRoom); else closeModal(); } else if (!helpPopover.hidden) toggleHelp(false); return; }
   if (!roomModal.hidden) return;
+  if (e.key.length === 1 && /^[a-z]$/i.test(e.key)) {
+    jarvisBuf = (jarvisBuf + e.key.toLowerCase()).slice(-6);
+    if (jarvisBuf === "jarvis") { jarvisBuf = ""; openJarvis(); return; }
+  }
   keys[e.key.toLowerCase()] = true;
   if (e.key.toLowerCase() === "b") toggleBike();
   if (e.key.toLowerCase() === "h") honkHorn();
@@ -1304,6 +1349,7 @@ const cmdPalette = document.getElementById("cmdPalette"), cmdInput = document.ge
 let cmdFiltered = [], cmdSelIdx = 0;
 function getCmdActions() {
   return [
+    { label: "Activate J.A.R.V.I.S. HUD (Easter Egg)", cat: "Secret", run: () => openJarvis() },
     { label: "Open Analytics Mini-Lab (Charts)", cat: "Interactive", run: () => openRoom("analytics") },
     { label: "Launch 9-Center Ops Crisis Simulator", cat: "Interactive", run: () => openRoom("simulator") },
     { label: "Open India Travel Atlas (30 Cities)", cat: "Explore", run: () => openRoom("travel") },
@@ -1350,5 +1396,30 @@ document.getElementById("cmdBtn")?.addEventListener("click", openCmdPalette);
 document.getElementById("stdCmdBtn")?.addEventListener("click", openCmdPalette);
 document.getElementById("cmdBackdrop")?.addEventListener("click", closeCmdPalette);
 document.getElementById("cmdCloseBtn")?.addEventListener("click", closeCmdPalette);
+
+/* Secret J.A.R.V.I.S. HUD + One-Time Welcome Pill */
+const jarvisHud = document.getElementById("jarvisHud");
+let jarvisBuf = "";
+function openJarvis() {
+  if (!jarvisHud) return;
+  jarvisHud.hidden = false;
+  ensureAudio();
+  if (musicOn) { playTone(523.2, 0.14, 0.04, "sine"); setTimeout(() => playTone(783.9, 0.22, 0.05, "sine"), 110); }
+}
+function closeJarvis() { if (jarvisHud) jarvisHud.hidden = true; }
+document.getElementById("jarvisCloseBtn")?.addEventListener("click", closeJarvis);
+document.getElementById("jarvisBackdrop")?.addEventListener("click", closeJarvis);
+document.getElementById("jarvisLabBtn")?.addEventListener("click", () => { closeJarvis(); openRoom("analytics"); });
+
+const welcomePill = document.getElementById("welcomePill"), WELCOME_KEY = "sumit_seen_welcome";
+if (welcomePill) {
+  let seen = false;
+  try { seen = localStorage.getItem(WELCOME_KEY) === "1"; } catch {}
+  if (!seen) welcomePill.hidden = false;
+  document.getElementById("welcomeCloseBtn")?.addEventListener("click", () => {
+    welcomePill.hidden = true;
+    try { localStorage.setItem(WELCOME_KEY, "1"); } catch {}
+  });
+}
 
 requestAnimationFrame(loop);
