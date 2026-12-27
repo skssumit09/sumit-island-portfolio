@@ -1224,7 +1224,7 @@ button.ed-card:hover { transform: translate(-2px, -2px); box-shadow: 4px 4px 0 v
 }
 
 /* =========================================================
-   PERSONALIZED UPGRADES: WELCOME, JARVIS HUD, LAB & MAP ARCS
+   PERSONALIZED UPGRADES: WELCOME, LAB & MAP ARCS
    ========================================================= */
 .welcome-pill {
   position: absolute;
@@ -1250,41 +1250,6 @@ button.ed-card:hover { transform: translate(-2px, -2px); box-shadow: 4px 4px 0 v
 }
 .welcome-pill button { border: 1.5px solid var(--ink); background: var(--ink); color: var(--parchment); font-family: var(--mono); font-size: 0.64rem; font-weight: 700; padding: 0.18rem 0.55rem; border-radius: 999px; }
 .welcome-pill button:hover { background: var(--blue); border-color: var(--blue); }
-
-/* Secret J.A.R.V.I.S. Arc Reactor Overlay */
-.jarvis-hud { position: fixed; inset: 0; z-index: 280; display: grid; place-items: center; padding: 1.2rem; }
-.jarvis-backdrop { position: absolute; inset: 0; background: rgba(5, 8, 13, 0.84); backdrop-filter: blur(8px); }
-.jarvis-panel {
-  position: relative;
-  width: min(100%, 480px);
-  background: radial-gradient(circle at top, rgba(0, 217, 255, 0.12), rgba(10, 17, 27, 0.96) 65%);
-  border: 1.5px solid rgba(0, 217, 255, 0.62);
-  border-radius: 14px;
-  box-shadow: 0 0 48px rgba(0, 217, 255, 0.18), inset 0 0 24px rgba(0, 217, 255, 0.08);
-  padding: 2rem 1.8rem 1.65rem;
-  text-align: center;
-  color: #f5f7fa;
-  animation: sheetIn 0.22s ease-out;
-}
-.jarvis-ring-wrap { position: relative; width: 108px; height: 108px; margin: 0 auto 1.15rem; display: grid; place-items: center; }
-.jarvis-ring { position: absolute; border-radius: 50%; }
-.jarvis-ring.r1 { width: 104px; height: 104px; border: 2px solid rgba(0, 217, 255, 0.55); border-top-color: transparent; animation: jarvisSpin 6s linear infinite; }
-.jarvis-ring.r2 { width: 78px; height: 78px; border: 3px dashed rgba(0, 217, 255, 0.72); animation: jarvisSpin 4.5s linear infinite reverse; }
-.jarvis-ring.r3 { width: 52px; height: 52px; border: 2px solid rgba(255, 52, 52, 0.65); border-bottom-color: transparent; animation: jarvisSpin 3.2s linear infinite; }
-.jarvis-core { width: 24px; height: 24px; border-radius: 50%; background: radial-gradient(circle, #ffffff 0%, #00d9ff 58%, rgba(0,217,255,0) 100%); box-shadow: 0 0 22px #00d9ff; }
-@keyframes jarvisSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-.jarvis-eyebrow { font-family: var(--mono); font-size: 0.66rem; font-weight: 700; letter-spacing: 0.14em; color: #00d9ff; }
-.jarvis-panel h2 { margin: 0.45rem 0 0.25rem; font-size: 1.75rem; letter-spacing: -0.02em; color: #f5f7fa; }
-.jarvis-quote { margin: 0 0 1.2rem; font-family: var(--serif); font-style: italic; font-size: 0.94rem; color: #8a9bae; }
-.jarvis-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.55rem; margin-bottom: 1.3rem; }
-.jarvis-stats div { border: 1px solid rgba(0, 217, 255, 0.28); background: rgba(0, 217, 255, 0.05); border-radius: 6px; padding: 0.55rem 0.35rem; }
-.jarvis-stats strong { display: block; font-family: var(--mono); font-size: 1.05rem; color: #00d9ff; }
-.jarvis-stats span { font-family: var(--mono); font-size: 0.62rem; color: #8a9bae; text-transform: uppercase; letter-spacing: 0.06em; }
-.jarvis-actions { display: flex; justify-content: center; gap: 0.65rem; flex-wrap: wrap; }
-.jarvis-btn { border: 1.5px solid #00d9ff; background: rgba(0, 217, 255, 0.16); color: #f5f7fa; font-family: var(--mono); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding: 0.55rem 0.95rem; border-radius: 6px; }
-.jarvis-btn:hover { background: #00d9ff; color: #05080d; }
-.jarvis-btn.ghost { border-color: rgba(138, 155, 174, 0.55); background: transparent; color: #b9c5d0; }
-.jarvis-btn.ghost:hover { border-color: #ff3434; background: rgba(255, 52, 52, 0.14); color: #fff; }
 
 /* Analytics Case Study Cards */
 .lab-projects { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.85rem; margin-top: 1.2rem; }

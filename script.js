@@ -609,12 +609,8 @@ window.addEventListener("keydown", (e) => {
     if (e.key === "Enter" && cmdFiltered[cmdSelIdx]) { e.preventDefault(); const act = cmdFiltered[cmdSelIdx]; closeCmdPalette(); act.run(); return; }
     return;
   }
-  if (e.key === "Escape") { if (jarvisHud && !jarvisHud.hidden) { closeJarvis(); return; } if (!roomModal.hidden) { if (currentSubItem && currentRoom) openRoom(currentRoom); else closeModal(); } else if (!helpPopover.hidden) toggleHelp(false); return; }
+  if (e.key === "Escape") { if (!roomModal.hidden) { if (currentSubItem && currentRoom) openRoom(currentRoom); else closeModal(); } else if (!helpPopover.hidden) toggleHelp(false); return; }
   if (!roomModal.hidden) return;
-  if (e.key.length === 1 && /^[a-z]$/i.test(e.key)) {
-    jarvisBuf = (jarvisBuf + e.key.toLowerCase()).slice(-6);
-    if (jarvisBuf === "jarvis") { jarvisBuf = ""; openJarvis(); return; }
-  }
   keys[e.key.toLowerCase()] = true;
   if (e.key.toLowerCase() === "b") toggleBike();
   if (e.key.toLowerCase() === "h") honkHorn();
@@ -1362,7 +1358,6 @@ const cmdPalette = document.getElementById("cmdPalette"), cmdInput = document.ge
 let cmdFiltered = [], cmdSelIdx = 0;
 function getCmdActions() {
   return [
-    { label: "Activate J.A.R.V.I.S. HUD (Easter Egg)", cat: "Secret", run: () => openJarvis() },
     { label: "Open Analytics Mini-Lab (Charts)", cat: "Interactive", run: () => openRoom("analytics") },
     { label: "Launch 9-Center Ops Crisis Simulator", cat: "Interactive", run: () => openRoom("simulator") },
     { label: "Open India Travel Atlas (30 Cities)", cat: "Explore", run: () => openRoom("travel") },
@@ -1410,20 +1405,7 @@ document.getElementById("stdCmdBtn")?.addEventListener("click", openCmdPalette);
 document.getElementById("cmdBackdrop")?.addEventListener("click", closeCmdPalette);
 document.getElementById("cmdCloseBtn")?.addEventListener("click", closeCmdPalette);
 
-/* Secret J.A.R.V.I.S. HUD + One-Time Welcome Pill */
-const jarvisHud = document.getElementById("jarvisHud");
-let jarvisBuf = "";
-function openJarvis() {
-  if (!jarvisHud) return;
-  jarvisHud.hidden = false;
-  ensureAudio();
-  if (musicOn) { playTone(523.2, 0.14, 0.04, "sine"); setTimeout(() => playTone(783.9, 0.22, 0.05, "sine"), 110); }
-}
-function closeJarvis() { if (jarvisHud) jarvisHud.hidden = true; }
-document.getElementById("jarvisCloseBtn")?.addEventListener("click", closeJarvis);
-document.getElementById("jarvisBackdrop")?.addEventListener("click", closeJarvis);
-document.getElementById("jarvisLabBtn")?.addEventListener("click", () => { closeJarvis(); openRoom("analytics"); });
-
+/* One-Time Welcome Pill */
 const welcomePill = document.getElementById("welcomePill"), WELCOME_KEY = "sumit_seen_welcome";
 if (welcomePill) {
   let seen = false;
