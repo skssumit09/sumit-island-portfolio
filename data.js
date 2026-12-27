@@ -57,19 +57,19 @@ const PROFILE = {
   languages: "Hindi (Native) · English (Professional) · Bengali · Gujarati · Punjabi",
   travelStats: { cities: 30, states: 13 },
   travelAtlas: [
-    { state: "Karnataka", key: "ka", region: "SOUTH", tone: "tone-cobalt", count: 3, mood: "Filter coffee & hills", weather: "coffee", weatherLabel: "Coffee Morning on Island", cities: ["Bengaluru", "Chikkamagaluru", "Mysuru"], particles: ["~", "~", "·", "~", "·", "~"] },
-    { state: "Jammu & Kashmir", key: "jk", region: "NORTH", tone: "tone-lavender", count: 4, mood: "Alpine snowfall", weather: "snow", weatherLabel: "Let it Snow on Island", cities: ["Srinagar", "Pahalgam", "Gulmarg", "Katra (Vaishno Devi)"], particles: ["❄", "✦", "❄", "·", "❄", "✦", "❄"] },
-    { state: "Meghalaya", key: "ml", region: "NORTHEAST", tone: "tone-sage", count: 2, mood: "Cherrapunji monsoon", weather: "rain", weatherLabel: "Monsoon Rain on Island", cities: ["Shillong", "Cherrapunji"], particles: ["", "", "", "", "", "", "", ""] },
-    { state: "West Bengal", key: "wb", region: "EAST", tone: "tone-coral", count: 7, mood: "Festive golden glow", weather: "festival", weatherLabel: "Festival Glow on Island", cities: ["Kolkata (Howrah)", "Siliguri", "Durgapur", "Asansol", "Malda", "Raiganj", "Purulia"], particles: ["✦", "·", "✦", "·", "✦", "·"] },
-    { state: "Jharkhand", key: "jh", region: "EAST", tone: "tone-sage", count: 4, mood: "Ranchi waterfalls", cities: ["Dhanbad", "Ranchi", "Bokaro Steel City", "Giridih (Parasnath)"], particles: ["", "", "", "", "", ""] },
-    { state: "Gujarat", key: "gj", region: "WEST", tone: "tone-coral", count: 2, mood: "Uttarayan kites", cities: ["Ahmedabad", "Gandhinagar"], particles: ["◆", "◆", "◆", "◆", "◆"] },
-    { state: "Odisha", key: "od", region: "EAST", tone: "tone-lavender", count: 2, mood: "Puri ocean breeze", cities: ["Bhubaneswar", "Puri"], particles: ["~", "~", "·", "~", "·"] },
-    { state: "Assam", key: "as", region: "NORTHEAST", tone: "tone-cobalt", count: 1, mood: "Tea mist & Brahmaputra", cities: ["Guwahati"], particles: ["❧", "·", "❧", "·", "❧"] },
-    { state: "Maharashtra", key: "mh", region: "WEST", tone: "tone-cobalt", count: 1, mood: "Queen's Necklace lights", weather: "festival", weatherLabel: "Night Lights on Island", cities: ["Mumbai (incl. Thane)"], particles: ["●", "●", "●", "●", "●", "●", "●"] },
-    { state: "Delhi", key: "dl", region: "NORTH", tone: "tone-coral", count: 1, mood: "Golden avenues", cities: ["New Delhi"], particles: ["✦", "·", "✦", "·", "✦"] },
-    { state: "Uttar Pradesh", key: "up", region: "NORTH", tone: "tone-lavender", count: 1, mood: "Skyline pulses", cities: ["Noida"], particles: ["", "", "", "", ""] },
-    { state: "Puducherry", key: "py", region: "SOUTH", tone: "tone-sage", count: 1, mood: "Sea-breeze bubbles", cities: ["Puducherry"], particles: ["○", "○", "·", "○", "○"] },
-    { state: "Punjab", key: "pb", region: "NORTH", tone: "tone-cobalt", count: 1, mood: "Golden harvest glow", cities: ["Ludhiana"], particles: ["✦", "·", "✦", "·", "✦"] }
+    { state: "Karnataka", key: "ka", region: "SOUTH", tone: "tone-cobalt", count: 3, mapX: 162, mapY: 365, mood: "Filter coffee & hills", weather: "coffee", weatherLabel: "Coffee Morning on Island", cities: ["Bengaluru", "Chikkamagaluru", "Mysuru"], particles: ["~", "~", "·", "~", "·", "~"] },
+    { state: "Jammu & Kashmir", key: "jk", region: "NORTH", tone: "tone-lavender", count: 4, mapX: 162, mapY: 66, mood: "Alpine snowfall", weather: "snow", weatherLabel: "Let it Snow on Island", cities: ["Srinagar", "Pahalgam", "Gulmarg", "Katra (Vaishno Devi)"], particles: ["❄", "✦", "❄", "·", "❄", "✦", "❄"] },
+    { state: "Meghalaya", key: "ml", region: "NORTHEAST", tone: "tone-sage", count: 2, mapX: 356, mapY: 204, mood: "Cherrapunji monsoon", weather: "rain", weatherLabel: "Monsoon Rain on Island", cities: ["Shillong", "Cherrapunji"], particles: ["", "", "", "", "", "", "", ""] },
+    { state: "West Bengal", key: "wb", region: "EAST", tone: "tone-coral", count: 7, mapX: 298, mapY: 238, mood: "Festive golden glow", weather: "festival", weatherLabel: "Festival Glow on Island", cities: ["Kolkata (Howrah)", "Siliguri", "Durgapur", "Asansol", "Malda", "Raiganj", "Purulia"], particles: ["✦", "·", "✦", "·", "✦", "·"] },
+    { state: "Jharkhand", key: "jh", region: "EAST", tone: "tone-sage", count: 4, mapX: 266, mapY: 238, mood: "Ranchi waterfalls", cities: ["Dhanbad", "Ranchi", "Bokaro Steel City", "Giridih (Parasnath)"], particles: ["", "", "", "", "", ""] },
+    { state: "Gujarat", key: "gj", region: "WEST", tone: "tone-coral", count: 2, mapX: 100, mapY: 242, mood: "Uttarayan kites", cities: ["Ahmedabad", "Gandhinagar"], particles: ["◆", "◆", "◆", "◆", "◆"] },
+    { state: "Odisha", key: "od", region: "EAST", tone: "tone-lavender", count: 2, mapX: 268, mapY: 286, mood: "Puri ocean breeze", cities: ["Bhubaneswar", "Puri"], particles: ["~", "~", "·", "~", "·"] },
+    { state: "Assam", key: "as", region: "NORTHEAST", tone: "tone-cobalt", count: 1, mapX: 368, mapY: 186, mood: "Tea mist & Brahmaputra", cities: ["Guwahati"], particles: ["❧", "·", "❧", "·", "❧"] },
+    { state: "Maharashtra", key: "mh", region: "WEST", tone: "tone-cobalt", count: 1, mapX: 128, mapY: 304, mood: "Queen's Necklace lights", weather: "festival", weatherLabel: "Night Lights on Island", cities: ["Mumbai (incl. Thane)"], particles: ["●", "●", "●", "●", "●", "●", "●"] },
+    { state: "Delhi", key: "dl", region: "NORTH", tone: "tone-coral", count: 1, mapX: 176, mapY: 158, mood: "Golden avenues", cities: ["New Delhi"], particles: ["✦", "·", "✦", "·", "✦"] },
+    { state: "Uttar Pradesh", key: "up", region: "NORTH", tone: "tone-lavender", count: 1, mapX: 196, mapY: 170, mood: "Skyline pulses", cities: ["Noida"], particles: ["", "", "", "", ""] },
+    { state: "Puducherry", key: "py", region: "SOUTH", tone: "tone-sage", count: 1, mapX: 204, mapY: 392, mood: "Sea-breeze bubbles", cities: ["Puducherry"], particles: ["○", "○", "·", "○", "○"] },
+    { state: "Punjab", key: "pb", region: "NORTH", tone: "tone-cobalt", count: 1, mapX: 152, mapY: 124, mood: "Golden harvest glow", cities: ["Ludhiana"], particles: ["✦", "·", "✦", "·", "✦"] }
   ],
   certifications: [
     { title: "Google Analytics Certification", issuer: "Skillshop", date: "Jan 2025 – Jan 2026 (Expired) · ID: 129228635" },
@@ -142,6 +142,23 @@ const SIM_ROUNDS = [
     ]
   }
 ];
+
+const ANALYTICS_DEMO = {
+  note: "Illustrative synthetic dataset modeled on Sumit's verified PW benchmark targets (+15% conversion, −30% reporting TAT, 95%+ CSAT). Not raw company data.",
+  funnel: [
+    { label: "North", before: 18, after: 21 },
+    { label: "East", before: 15, after: 18 },
+    { label: "West", before: 20, after: 23 },
+    { label: "South", before: 22, after: 25 }
+  ],
+  tat: [
+    { label: "Daily Attendance Sheet", before: 45, after: 28 },
+    { label: "Batch Health MIS", before: 90, after: 62 },
+    { label: "Escalation Summary", before: 60, after: 40 },
+    { label: "Weekly Leadership Deck", before: 120, after: 84 }
+  ],
+  csatTrend: [86, 88, 90, 91, 93, 94, 95, 96]
+};
 
 const SPRITE_DEFS = {
   castle: { src: "assets/castle.webp", w: 176, h: 180, anchorY: 142 },

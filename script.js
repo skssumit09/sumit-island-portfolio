@@ -262,13 +262,38 @@ function drawLuminousRainbow(cx, cy, outerR, time, alpha = 1) {
   ctx.restore();
 }
 
+function renderAnalyticsLab(filter = "ALL") {
+  modalRoomLabel.textContent = "ANALYTICS MINI-LAB";
+  const showFunnel = filter === "ALL" || filter === "FUNNEL";
+  const showTat = filter === "ALL" || filter === "EFFICIENCY";
+  const showCsat = filter === "ALL" || filter === "RETENTION";
+  const funnelBars = ANALYTICS_DEMO.funnel.map((d, i) => {
+    const gx = 36 + i * 74, bh = d.before * 4.2, ah = d.after * 4.2;
+    return `<rect x="${gx}" y="${130 - bh}" width="22" height="${bh}" fill="#b9c5d0" stroke="#172018" stroke-width="1"/><rect x="${gx + 25}" y="${130 - ah}" width="22" height="${ah}" fill="#3159c7" stroke="#172018" stroke-width="1"/><text x="${gx + 11}" y="${125 - bh}" font-size="9" text-anchor="middle" fill="#172018">${d.before}%</text><text x="${gx + 36}" y="${125 - ah}" font-size="9" font-weight="bold" text-anchor="middle" fill="#3159c7">${d.after}%</text><text x="${gx + 24}" y="146" font-size="10" text-anchor="middle" fill="#172018">${d.label}</text>`;
+  }).join("");
+  const tatRows = ANALYTICS_DEMO.tat.map((r) => {
+    const bw = Math.round((r.before / 120) * 100), aw = Math.round((r.after / 120) * 100);
+    return `<div class="lab-tat-row"><div class="lab-tat-head"><span>${r.label}</span><span>${r.before}m → <strong style="color:#1e9e63">${r.after}m</strong></span></div><div class="lab-tat-bars"><div class="lab-tat-bar" style="width:${bw}%;background:#d8cfc0"></div><div class="lab-tat-bar" style="width:${aw}%;background:#1e9e63"></div></div></div>`;
+  }).join("");
+  const pts = ANALYTICS_DEMO.csatTrend.map((v, i) => ({ x: 40 + i * 68, y: 120 - (v - 82) * 6.2, v }));
+  const lineD = pts.map((p, i) => `${i === 0 ? "M" : "L"}${p.x},${p.y}`).join(" ");
+  const csatDots = pts.map((p, i) => `<circle cx="${p.x}" cy="${p.y}" r="4.5" fill="${p.v >= 95 ? "#1e9e63" : "#3159c7"}" stroke="#fff" stroke-width="1.5"/><text x="${p.x}" y="${p.y - 9}" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#172018">${p.v}%</text><text x="${p.x}" y="138" font-size="9.5" text-anchor="middle" fill="#596158">W${i + 1}</text>`).join("");
+  modalBody.innerHTML = `<div class="modal-head-split" style="margin-bottom:1rem"><div><span class="editorial-eyebrow">Interactive BI Snapshot</span><h2>Analytics Mini-Lab</h2></div><p>Clean SVG dashboards demonstrating funnel diagnostics, reporting automation, and CSAT retention tracking.</p></div><div class="atlas-toolbar">${["ALL", "FUNNEL", "EFFICIENCY", "RETENTION"].map((k) => `<button type="button" class="atlas-filter${filter === k ? " active" : ""}" data-lab-filter="${k}">${k}</button>`).join("")}</div><div class="lab-grid">${showFunnel ? `<div class="lab-card"><h3>Lead → Enrollment Conversion</h3><p class="lab-sub">Before vs After Funnel Audits (+15% Benchmark)</p><svg class="lab-svg" viewBox="0 0 340 156" role="img" aria-label="Bar chart showing conversion uplift across 4 regions"><line x1="24" y1="130" x2="332" y2="130" stroke="#172018" stroke-width="1.5"/>${funnelBars}</svg><div class="lab-legend"><span><i style="background:#b9c5d0"></i>Before</span><span><i style="background:#3159c7"></i>After Coaching</span></div></div>` : ""}${showTat ? `<div class="lab-card"><h3>Reporting TAT (Minutes)</h3><p class="lab-sub">Manual Sheets vs Automated MIS (−30% Benchmark)</p>${tatRows}<div class="lab-legend"><span><i style="background:#d8cfc0"></i>Manual</span><span><i style="background:#1e9e63"></i>Automated GSheets + AI</span></div></div>` : ""}${showCsat ? `<div class="lab-card wide"><h3>8-Week CSAT &amp; Batch Health Trend</h3><p class="lab-sub">Consistent weekly academic + ops review cadence (95%+ Target)</p><svg class="lab-svg" viewBox="0 0 560 150" role="img" aria-label="Line chart showing CSAT climbing from 86% to 96%"><line x1="26" y1="39.4" x2="536" y2="39.4" stroke="#1e9e63" stroke-dasharray="4 4" stroke-width="1.2"/><text x="538" y="36" font-size="8.5" text-anchor="end" fill="#1e9e63">95% SLA</text><path d="${lineD}" fill="none" stroke="#3159c7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${csatDots}</svg></div>` : ""}</div><p class="lab-note">NOTE: ${ANALYTICS_DEMO.note}</p>`;
+  modalBody.querySelectorAll("[data-lab-filter]").forEach((btn) => btn.addEventListener("click", () => renderAnalyticsLab(btn.dataset.labFilter)));
+}
+
 function openRoom(roomKey, subItem = null) {
   currentRoom = roomKey; currentSubItem = subItem;
-  if (!["travel", "simulator"].includes(roomKey)) visitedRooms.add(roomKey);
+  if (!["travel", "simulator", "analytics"].includes(roomKey)) visitedRooms.add(roomKey);
   updateProgress(); sfxDoor(); modalBackBtn.hidden = !subItem;
   if (roomKey === "simulator") {
     resetSim();
     renderSimulator();
+    roomModal.hidden = false;
+    return;
+  }
+  if (roomKey === "analytics") {
+    renderAnalyticsLab("ALL");
     roomModal.hidden = false;
     return;
   }
@@ -302,55 +327,20 @@ function openRoom(roomKey, subItem = null) {
   if (roomKey === "travel") {
     modalRoomLabel.textContent = "INDIA TRAVEL ATLAS";
     const regions = ["ALL", "NORTH", "SOUTH", "EAST", "WEST", "NORTHEAST"];
+    let viewMode = "cards", activeRegion = "ALL", selectedState = PROFILE.travelAtlas[1];
     const renderAtlasCards = (region) => {
       const list = region === "ALL" ? PROFILE.travelAtlas : PROFILE.travelAtlas.filter((t) => t.region === region);
-      return list.map((t) => `
-        <article class="atlas-card fx-${t.key} ${t.tone}" tabindex="0">
-          <div class="atlas-fx" aria-hidden="true">
-            ${t.particles.map((sym, i) => `<span class="fx-p p${i + 1}">${sym}</span>`).join("")}
-          </div>
-          <div class="atlas-head">
-            <span class="atlas-region">${t.region}</span>
-            <span class="atlas-stamp">${t.count} ${t.count === 1 ? "CITY" : "CITIES"}</span>
-          </div>
-          <h3>${t.state}</h3>
-          <div class="atlas-cities">
-            ${t.cities.map((c) => `<span class="atlas-chip">${c}</span>`).join("")}
-          </div>
-          ${t.weather ? `<button type="button" class="atlas-weather-btn" data-weather="${t.weather}">✦ ${t.weatherLabel}</button>` : ""}
-          <div class="atlas-mood">✦ ${t.mood}</div>
-        </article>
-      `).join("");
+      return list.map((t) => `<article class="atlas-card fx-${t.key} ${t.tone}" tabindex="0"><div class="atlas-fx" aria-hidden="true">${t.particles.map((sym, i) => `<span class="fx-p p${i + 1}">${sym}</span>`).join("")}</div><div class="atlas-head"><span class="atlas-region">${t.region}</span><span class="atlas-stamp">${t.count} ${t.count === 1 ? "CITY" : "CITIES"}</span></div><h3>${t.state}</h3><div class="atlas-cities">${t.cities.map((c) => `<span class="atlas-chip">${c}</span>`).join("")}</div>${t.weather ? `<button type="button" class="atlas-weather-btn" data-weather="${t.weather}">✦ ${t.weatherLabel}</button>` : ""}<div class="atlas-mood">✦ ${t.mood}</div></article>`).join("");
     };
-    modalBody.innerHTML = `
-      <div class="modal-head-split" style="margin-bottom:1.15rem">
-        <div>
-          <span class="editorial-eyebrow">05 / Interactive Travel Footprint</span>
-          <h2>30 cities across 13 States &amp; UTs.</h2>
-        </div>
-        <p>Hover (or tap) any state card to trigger its signature weather &amp; vibe — from <strong>Kashmir snowfall</strong> and <strong>Cherrapunji rain</strong> to <strong>Mumbai's Queen's Necklace</strong>.</p>
-      </div>
-      <div class="atlas-toolbar" role="tablist" aria-label="Filter states by region">
-        ${regions.map((r, i) => `<button type="button" class="atlas-filter${i === 0 ? " active" : ""}" data-region="${r}">${r}${r === "ALL" ? " (13)" : ""}</button>`).join("")}
-      </div>
-      <div class="atlas-grid" id="atlasGrid">${renderAtlasCards("ALL")}</div>
-    `;
-    const grid = document.getElementById("atlasGrid");
-    const bindWeatherBtns = () => {
-      grid.querySelectorAll("[data-weather]").forEach((wb) => wb.addEventListener("click", (e) => {
-        e.stopPropagation();
-        setIslandWeather(wb.dataset.weather, true);
-      }));
+    const indiaOutline = "M145,28 L178,34 L198,64 L188,92 L208,118 L242,148 L294,162 L322,158 L352,142 L392,156 L412,188 L384,214 L362,216 L342,248 L326,226 L308,248 L286,274 L268,308 L242,334 L218,368 L194,412 L176,448 L160,418 L142,374 L126,332 L116,292 L92,262 L76,238 L94,214 L120,206 L128,170 L144,142 L134,104 L122,74 L132,48 Z";
+    const renderAtlas = () => {
+      modalBody.innerHTML = `<div class="modal-head-split" style="margin-bottom:1rem"><div><span class="editorial-eyebrow">05 / Interactive Travel Footprint</span><h2>30 cities across 13 States &amp; UTs.</h2></div><p>Switch between animated <strong>Passport Cards</strong> and the interactive <strong>India Pin Map</strong>. Trigger live weather moods right on the island.</p></div><div class="atlas-view-bar"><div class="atlas-view-toggle" role="group" aria-label="Atlas view mode"><button type="button" class="${viewMode === "cards" ? "active" : ""}" data-atlas-view="cards">Cards View</button><button type="button" class="${viewMode === "map" ? "active" : ""}" data-atlas-view="map">Map View</button></div>${viewMode === "cards" ? `<div class="atlas-toolbar" style="margin:0">${regions.map((r) => `<button type="button" class="atlas-filter${activeRegion === r ? " active" : ""}" data-region="${r}">${r}${r === "ALL" ? " (13)" : ""}</button>`).join("")}</div>` : `<span class="std-role">Click any pin on the map</span>`}</div>${viewMode === "cards" ? `<div class="atlas-grid" id="atlasGrid">${renderAtlasCards(activeRegion)}</div>` : `<div class="india-map-wrap"><div class="india-map-box"><svg class="india-map-svg" viewBox="40 16 400 448" role="img" aria-label="Stylized map of India with 13 clickable state pins"><path d="${indiaOutline}" fill="#87b952" stroke="#172018" stroke-width="3" stroke-linejoin="round"/>${PROFILE.travelAtlas.map((t) => `<g class="map-pin${selectedState.key === t.key ? " active" : ""}" data-pin="${t.key}" transform="translate(${t.mapX},${t.mapY})"><circle r="12" fill="rgba(255,248,216,0.4)"/><circle class="pin-core" r="${selectedState.key === t.key ? 8 : 6}" fill="${selectedState.key === t.key ? "#e27d67" : "#3159c7"}" stroke="#fff" stroke-width="2"/><title>${t.state} (${t.count} ${t.count === 1 ? "city" : "cities"})</title></g>`).join("")}</svg></div><aside class="map-detail"><span class="atlas-region">${selectedState.region} · ${selectedState.count} ${selectedState.count === 1 ? "CITY" : "CITIES"}</span><h3>${selectedState.state}</h3><div class="atlas-cities">${selectedState.cities.map((c) => `<span class="atlas-chip">${c}</span>`).join("")}</div><p style="margin:0;color:var(--sage-muted);font-size:0.88rem">Signature mood: <strong>${selectedState.mood}</strong></p>${selectedState.weather ? `<button type="button" class="solid-btn" data-weather="${selectedState.weather}">✦ ${selectedState.weatherLabel}</button>` : ""}</aside></div>`}`;
+      modalBody.querySelectorAll("[data-atlas-view]").forEach((b) => b.addEventListener("click", () => { viewMode = b.dataset.atlasView; renderAtlas(); }));
+      modalBody.querySelectorAll("[data-region]").forEach((b) => b.addEventListener("click", () => { activeRegion = b.dataset.region; renderAtlas(); }));
+      modalBody.querySelectorAll("[data-pin]").forEach((p) => p.addEventListener("click", () => { selectedState = PROFILE.travelAtlas.find((t) => t.key === p.dataset.pin) || selectedState; renderAtlas(); }));
+      modalBody.querySelectorAll("[data-weather]").forEach((wb) => wb.addEventListener("click", (e) => { e.stopPropagation(); setIslandWeather(wb.dataset.weather, true); }));
     };
-    bindWeatherBtns();
-    modalBody.querySelectorAll(".atlas-filter").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        modalBody.querySelectorAll(".atlas-filter").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        grid.innerHTML = renderAtlasCards(btn.dataset.region);
-        bindWeatherBtns();
-      });
-    });
+    renderAtlas();
   }
   if (roomKey === "about") {
     modalRoomLabel.textContent = "ABOUT COTTAGE";
@@ -371,6 +361,25 @@ document.getElementById("enterIslandBtn").addEventListener("click", enterIsland)
 document.getElementById("footerIslandBtn").addEventListener("click", enterIsland);
 document.getElementById("stdPrintBtn").addEventListener("click", () => window.print());
 document.getElementById("stdCopyEmailBtn").addEventListener("click", async () => { try { await navigator.clipboard.writeText(PROFILE.email); showUiToast(`Copied ${PROFILE.email}`); } catch { showUiToast(PROFILE.email); } });
+const stdContactForm = document.getElementById("stdContactForm");
+if (stdContactForm) {
+  stdContactForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const n = document.getElementById("cfName").value.trim(), em = document.getElementById("cfEmail").value.trim(), m = document.getElementById("cfMsg").value.trim();
+    const subject = encodeURIComponent(`Portfolio Inquiry from ${n}`);
+    const body = encodeURIComponent(`Hi Sumit,\n\n${m}\n\n— ${n} (${em})`);
+    window.location.href = `mailto:${PROFILE.email}?subject=${subject}&body=${body}`;
+    showUiToast("Opening email draft...");
+  });
+}
+const cfWaBtn = document.getElementById("cfWhatsappBtn");
+if (cfWaBtn) {
+  cfWaBtn.addEventListener("click", () => {
+    const n = (document.getElementById("cfName")?.value || "").trim(), m = (document.getElementById("cfMsg")?.value || "").trim();
+    const txt = encodeURIComponent(n || m ? `Hi Sumit, I'm ${n || "visiting your portfolio"}. ${m}` : "Hi Sumit, I saw your portfolio at asksumit.vercel.app");
+    window.open(`https://wa.me/917717771837?text=${txt}`, "_blank", "noopener");
+  });
+}
 
 function renderStandardView() {
   const stdPortrait = document.getElementById("stdPortrait");
@@ -551,6 +560,7 @@ window.addEventListener("keydown", (e) => {
   if (!roomModal.hidden) return;
   keys[e.key.toLowerCase()] = true;
   if (e.key.toLowerCase() === "b") toggleBike();
+  if (e.key.toLowerCase() === "h") honkHorn();
   if (e.key.toLowerCase() === "g") toggleGame();
   if (e.key === " ") { e.preventDefault(); triggerCheer(); }
   if (e.key === "Enter" && nearbyBuilding && !game.active) openRoom(nearbyBuilding.id);
@@ -559,12 +569,21 @@ window.addEventListener("keyup", (e) => { keys[e.key.toLowerCase()] = false; });
 
 /* Preload high-craft 32-bit/64-bit sprites */
 
+const loadingPill = document.getElementById("loadingPill");
+const hideLoading = () => { if (loadingPill) loadingPill.classList.add("done"); };
+let loadedCoreSprites = 0;
+const CORE_SPRITES = new Set(["player_portrait", "castle", "player_walk"]);
 Object.entries(SPRITE_DEFS).forEach(([key, def]) => {
   const img = new Image();
-  img.onload = () => { if (key === "player_portrait") redrawAllPortraits(); };
+  img.onload = () => {
+    if (key === "player_portrait") redrawAllPortraits();
+    if (CORE_SPRITES.has(key)) { loadedCoreSprites++; if (loadedCoreSprites >= CORE_SPRITES.size) hideLoading(); }
+  };
+  img.onerror = () => { if (CORE_SPRITES.has(key)) { loadedCoreSprites++; if (loadedCoreSprites >= CORE_SPRITES.size) hideLoading(); } };
   img.src = def.src;
   SPRITES[key] = img;
 });
+setTimeout(hideLoading, 1800);
 
 /* Offscreen textured grass tile pattern (mossy-lime Tiny Swords feel) */
 const grassTile = document.createElement("canvas");
@@ -936,8 +955,20 @@ function drawBoombox(time) {
 const gameBtn = document.getElementById("gameBtn"), gameHud = document.getElementById("gameHud");
 const ghScore = document.getElementById("ghScore"), ghComboWrap = document.getElementById("ghComboWrap"), ghCombo = document.getElementById("ghCombo"), ghTime = document.getElementById("ghTime"), ghBest = document.getElementById("ghBest");
 const BEST_KEY = "sumit_chai_run_best";
-const game = { active: false, score: 0, time: 45, combo: 1, comboTimer: 0, hitCooldown: 0, items: [], wasRidingBefore: false, best: Number(localStorage.getItem(BEST_KEY) || 0) };
+function honkHorn() {
+  ensureAudio();
+  if (audioCtx && audioCtx.state === "running") {
+    playTone(440, 0.14, 0.055, "square");
+    playTone(554.37, 0.14, 0.045, "sawtooth");
+    setTimeout(() => { playTone(440, 0.16, 0.055, "square"); playTone(554.37, 0.16, 0.045, "sawtooth"); }, 160);
+  }
+  floatingTexts.push({ x: player.x, y: player.y - 36, text: "HONK! 🏍", life: 1.0 });
+  burst(player.x - player.facing * 26, player.y + 4, ["#cfd6df", "#fff8d8"], 6, 42);
+}
+const game = { active: false, score: 0, time: 45, combo: 1, comboTimer: 0, hitCooldown: 0, items: [], wasRidingBefore: false, rushAnnounced: false, best: Number(localStorage.getItem(BEST_KEY) || 0) };
 ghBest.textContent = game.best;
+document.getElementById("ghStopBtn")?.addEventListener("click", () => stopGame(false));
+document.getElementById("ghMuteBtn")?.addEventListener("click", () => musicBtn.click());
 function spawnGameItem(kind) {
   const angle = Math.random() * Math.PI * 2;
   const rx = 240 + Math.random() * 440, ry = 180 + Math.random() * 240;
@@ -948,12 +979,13 @@ function spawnGameItem(kind) {
 function updateGameHud() {
   ghScore.textContent = game.score;
   ghTime.textContent = `${Math.ceil(Math.max(0, game.time))}s`;
+  ghTime.classList.toggle("gh-time-rush", game.active && game.time <= 15);
   ghBest.textContent = game.best;
   ghComboWrap.hidden = game.combo < 2;
   ghCombo.textContent = `x${game.combo}`;
 }
 function startGame() {
-  game.active = true; game.score = 0; game.time = 45; game.combo = 1; game.comboTimer = 0; game.hitCooldown = 0; game.items = [];
+  game.active = true; game.score = 0; game.time = 45; game.combo = 1; game.comboTimer = 0; game.hitCooldown = 0; game.items = []; game.rushAnnounced = false;
   game.wasRidingBefore = player.riding;
   for (let i = 0; i < 6; i++) spawnGameItem(i === 0 ? "star" : "chai");
   if (!player.riding) toggleBike();
@@ -1207,6 +1239,13 @@ function loop(now) {
     // Mini-game logic: Himalayan Chai Run
     if (game.active) {
       game.time -= dt;
+      const isRush = game.time <= 15;
+      if (isRush && !game.rushAnnounced) {
+        game.rushAnnounced = true;
+        spawnGameItem("star"); spawnGameItem("chai");
+        floatingTexts.push({ x: player.x, y: player.y - 42, text: "FINAL 15s RUSH!", life: 1.5 });
+        showUiToast("Final 15s Rush! Extra ★ Star & Chai spawned!");
+      }
       if (game.comboTimer > 0) { game.comboTimer -= dt; if (game.comboTimer <= 0) game.combo = 1; }
       if (game.hitCooldown > 0) game.hitCooldown -= dt;
       for (let i = game.items.length - 1; i >= 0; i--) {
@@ -1223,10 +1262,11 @@ function loop(now) {
           spawnGameItem();
         }
       }
+      const slimeMult = isRush ? 1.5 : 1;
       slimes.forEach((sl) => {
-        // Gentle patrol during mini-game
-        sl.x += Math.cos(time * 0.9 + sl.phase) * 32 * dt;
-        sl.y += Math.sin(time * 1.1 + sl.phase) * 26 * dt;
+        // Gentle patrol during mini-game (faster in final 15s!)
+        sl.x += Math.cos(time * 0.9 + sl.phase) * 32 * slimeMult * dt;
+        sl.y += Math.sin(time * 1.1 + sl.phase) * 26 * slimeMult * dt;
         if (game.hitCooldown <= 0 && Math.hypot(player.x - sl.x, player.y - sl.y) < 28) {
           game.hitCooldown = 1.1; game.combo = 1; game.time = Math.max(0, game.time - 2);
           floatingTexts.push({ x: player.x, y: player.y - 18, text: "-2s!", life: 0.9 });
@@ -1265,6 +1305,7 @@ const cmdPalette = document.getElementById("cmdPalette"), cmdInput = document.ge
 let cmdFiltered = [], cmdSelIdx = 0;
 function getCmdActions() {
   return [
+    { label: "Open Analytics Mini-Lab (Charts)", cat: "Interactive", run: () => openRoom("analytics") },
     { label: "Launch 9-Center Ops Crisis Simulator", cat: "Interactive", run: () => openRoom("simulator") },
     { label: "Open India Travel Atlas (30 Cities)", cat: "Explore", run: () => openRoom("travel") },
     { label: "Let it Snow on Island (Kashmir)", cat: "Weather", run: () => setIslandWeather("snow", true) },

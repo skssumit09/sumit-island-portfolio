@@ -95,7 +95,7 @@
       </div>
       <ul>
         <li><strong>Click anywhere</strong> or use <strong>WASD / Arrows</strong> to explore.</li>
-        <li><strong>🏍 Ride (press B)</strong> to cruise the island faster on a bike (with headlight at night!).</li>
+        <li><strong>🏍 Ride (press B)</strong> to cruise the island faster · press <strong>H</strong> to honk the horn!</li>
         <li><strong>♪ Music / Boombox</strong> by the campfire plays mountain road-trip tunes.</li>
         <li><strong>🎮 Play (press G)</strong> for <strong>Chai Run</strong> — ride the loop collecting ☕ Chai &amp; ★ Stars!</li>
         <li><strong>Collect all 6 glowing ★ Adventure Badges</strong> for a confetti celebration!</li>
@@ -132,12 +132,17 @@
     <!-- Bottom-center Parchment Toast / NPC Speech -->
     <button type="button" class="world-toast" id="worldToast" hidden></button>
 
+    <!-- Subtle Loading Pill (auto-hides when sprites decode) -->
+    <div class="loading-pill" id="loadingPill" role="status" aria-live="polite">Loading Island...</div>
+
     <!-- Chai Run Mini-Game HUD -->
     <div class="game-hud" id="gameHud" hidden>
       <span class="gh-item">SCORE <strong id="ghScore">0</strong></span>
       <span class="gh-item gh-combo" id="ghComboWrap" hidden><strong id="ghCombo">x2</strong></span>
       <span class="gh-item">TIME <strong id="ghTime">45s</strong></span>
       <span class="gh-item">BEST <strong id="ghBest">0</strong></span>
+      <button type="button" class="gh-stop" id="ghMuteBtn" title="Toggle Music">♪</button>
+      <button type="button" class="gh-stop" id="ghStopBtn">Stop</button>
     </div>
   </div>
 
@@ -214,6 +219,7 @@
             <h2>Impact built in the field.</h2>
           </div>
           <div style="display:flex;gap:0.9rem;align-items:center;flex-wrap:wrap">
+            <button type="button" class="std-text-link" data-open-room="analytics">Analytics Mini-Lab ↗</button>
             <button type="button" class="std-text-link" data-open-room="simulator">Ops Simulator ↗</button>
             <button type="button" class="std-text-link" data-open-room="impact">Open Impact Citadel ↗</button>
           </div>
@@ -266,6 +272,29 @@
             <span>Road-Trip Music</span>
           </div>
         </button>
+      </section>
+
+      <section id="std-contact" class="std-section">
+        <div class="std-panel contact-panel">
+          <div class="std-sec-head compact">
+            <div>
+              <span class="editorial-eyebrow">06 / Direct Message</span>
+              <h3>Start a conversation.</h3>
+            </div>
+            <span class="std-role">Replies fastest on WhatsApp &amp; Email</span>
+          </div>
+          <form id="stdContactForm" class="contact-form">
+            <div class="cf-row">
+              <input type="text" id="cfName" placeholder="Your name" required />
+              <input type="email" id="cfEmail" placeholder="Your email" required />
+            </div>
+            <textarea id="cfMsg" rows="3" placeholder="Role, collaboration, or question for Sumit..." required></textarea>
+            <div class="btn-row">
+              <button type="submit" class="solid-btn">Send via Email ↗</button>
+              <button type="button" class="outline-btn" id="cfWhatsappBtn">Send via WhatsApp ↗</button>
+            </div>
+          </form>
+        </div>
       </section>
 
       <footer class="std-footer">
