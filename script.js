@@ -550,7 +550,8 @@ function toggleBike() {
 }
 bikeBtn.addEventListener("click", toggleBike);
 
-let zoom = 1, targetZoom = 1, viewScale = 1, offsetX = 0, offsetY = 0, nearbyBuilding = null;
+const isMobileInit = window.innerWidth <= 680;
+let zoom = isMobileInit ? 1.35 : 1, targetZoom = zoom, viewScale = 1, offsetX = 0, offsetY = 0, nearbyBuilding = null;
 const keys = {}, particles = [], floatingTexts = [];
 const labelsWrap = document.getElementById("worldLabels"), labelEls = {};
 buildings.forEach((b) => { const el = document.createElement("button"); el.type = "button"; el.className = "world-label-btn"; el.dataset.room = b.id; el.textContent = b.label; el.addEventListener("click", (e) => { e.stopPropagation(); walkToBuilding(b); }); labelsWrap.appendChild(el); labelEls[b.id] = el; });
@@ -673,9 +674,10 @@ function drawIsland(time) {
   // Smooth camera follow framed cleanly below top HUD and showing southern pier
   camX += (player.x - camX) * 0.08;
   camY += (player.y - camY) * 0.08;
-  viewScale = Math.min(vw / 1380, (vh - 76) / 920) * zoom;
+  const isPortrait = vw <= 680 && vh > vw;
+  viewScale = Math.min(vw / (isPortrait ? 1180 : 1380), (vh - (isPortrait ? 180 : 76)) / 920) * zoom;
   offsetX = vw / 2 - (CENTER_X + (camX - CENTER_X) * Math.min(1, 0.35 * zoom)) * viewScale;
-  offsetY = 54 + (vh - 64) / 2 - (CENTER_Y + (camY - CENTER_Y) * Math.min(1, 0.35 * zoom)) * viewScale;
+  offsetY = (isPortrait ? 102 : 54) + (vh - (isPortrait ? 180 : 64)) / 2 - (CENTER_Y + (camY - CENTER_Y) * Math.min(1, 0.35 * zoom)) * viewScale;
   ctx.save(); ctx.translate(offsetX, offsetY); ctx.scale(viewScale, viewScale);
 
   // Snow-capped Himalayan mountains peeking behind the northern horizon

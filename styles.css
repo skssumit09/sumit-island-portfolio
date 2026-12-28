@@ -1135,15 +1135,44 @@ button.ed-card:hover { transform: translate(-2px, -2px); box-shadow: 4px 4px 0 v
   .modal-head-split, .detail-split-2, .about-split, .meta-strip-3, .ed-grid-3, .cert-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 680px) {
-  .world-topbar { flex-direction: column; align-items: stretch; }
-  .world-actions { justify-content: flex-start; }
+  .world-topbar { top: 10px; left: 10px; right: 10px; flex-direction: column; align-items: stretch; gap: 6px; }
+  .world-brand { padding: 5px 10px 5px 5px; }
+  .brand-tile { width: 32px; height: 32px; }
+  #miniPortrait { width: 28px; height: 28px; }
+  .brand-title { font-size: 0.72rem; }
+  .world-actions {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 5px;
+    gap: 5px;
+  }
+  .world-actions::-webkit-scrollbar { display: none; }
+  .world-actions .hud-btn, .world-actions .hud-exit { flex: 0 0 auto; font-size: 0.64rem; padding: 0.34rem 0.56rem; }
+  .welcome-pill { top: 112px; font-size: 0.64rem; padding: 0.4rem 0.75rem; max-width: calc(100vw - 20px); }
+  .weather-pill { top: 112px; left: 10px; font-size: 0.64rem; padding: 0.3rem 0.62rem; }
+  .game-hud {
+    top: 112px;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 10px;
+    padding: 0.38rem 0.68rem;
+    font-size: 0.66rem;
+    max-width: calc(100vw - 20px);
+  }
+  .gh-item strong { font-size: 0.78rem; }
+  .world-label-btn { font-size: 0.64rem; padding: 0.1rem 0.25rem; letter-spacing: 0.04em; }
+  .world-label-sign { font-size: 0.58rem; }
+  .world-toast { bottom: 122px; font-size: 0.68rem; padding: 0.44rem 0.8rem; max-width: calc(100vw - 28px); }
   .std-kpi-strip, .std-impact-grid, .ed-grid-4, .contact-grid-2x2 { grid-template-columns: 1fr; }
   .std-header-actions { gap: 0.4rem; }
   .std-print-btn { display: none; }
   .modal-body { padding: 1.25rem; }
   .corner-hint { display: none; }
   .touch-dpad { display: flex; }
-  .minimap-wrap { transform: scale(0.84); transform-origin: bottom right; }
+  .minimap-wrap { transform: scale(0.76); transform-origin: bottom right; right: 12px; bottom: 14px; }
 }
 @media print {
   .island-view, .std-header, .std-cta-row, .std-interactive-btn, .std-print-btn, .std-text-link, .modal-topbar, .btn-row, .ui-toast { display: none !important; }
