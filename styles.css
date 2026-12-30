@@ -1175,7 +1175,7 @@ button.ed-card:hover { transform: translate(-2px, -2px); box-shadow: 4px 4px 0 v
   .minimap-wrap { transform: scale(0.76); transform-origin: bottom right; right: 12px; bottom: 14px; }
 }
 @media print {
-  .island-view, .std-header, .std-cta-row, .std-interactive-btn, .std-print-btn, .std-text-link, .modal-topbar, .btn-row, .ui-toast { display: none !important; }
+  .island-view, .std-header, .std-cta-row, .std-interactive-btn, .std-print-btn, .std-text-link, .modal-topbar, .btn-row, .ui-toast, .welcome-pill, .weather-pill, .loading-pill, .game-hud, .cmd-palette { display: none !important; }
   .standard-view { background: #fff !important; }
   .std-shell { width: 100%; padding: 0; }
   .room-modal { position: static; display: block; padding: 0; }

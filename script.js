@@ -309,7 +309,9 @@ function renderAnalyticsLab(filter = "ALL") {
   modalBody.querySelectorAll("[data-lab-filter]").forEach((btn) => btn.addEventListener("click", () => renderAnalyticsLab(btn.dataset.labFilter)));
 }
 
+let lastFocusedEl = null;
 function openRoom(roomKey, subItem = null) {
+  if (roomModal.hidden) lastFocusedEl = document.activeElement;
   currentRoom = roomKey; currentSubItem = subItem;
   if (!["travel", "simulator", "analytics"].includes(roomKey)) visitedRooms.add(roomKey);
   updateProgress(); sfxDoor(); modalBackBtn.hidden = !subItem;
@@ -388,7 +390,11 @@ function openRoom(roomKey, subItem = null) {
   }
   roomModal.hidden = false;
 }
-function closeModal() { roomModal.hidden = true; currentRoom = null; currentSubItem = null; }
+function closeModal() {
+  roomModal.hidden = true; currentRoom = null; currentSubItem = null;
+  if (lastFocusedEl && typeof lastFocusedEl.focus === "function") { try { lastFocusedEl.focus(); } catch {} }
+  lastFocusedEl = null;
+}
 document.getElementById("modalCloseBtn").addEventListener("click", closeModal);
 document.getElementById("modalBackdrop").addEventListener("click", closeModal);
 modalBackBtn.addEventListener("click", () => { if (currentRoom) openRoom(currentRoom); });
@@ -569,6 +575,7 @@ function triggerCheer() { if (player.cheerTimer > 0) return; player.cheerTimer =
 actionBtn.addEventListener("click", triggerCheer);
 const zoomResetBtn = document.getElementById("zoomResetBtn");
 function updateZoomLabel() { zoomResetBtn.textContent = `${targetZoom.toFixed(1).replace(/\.0$/, "")}x`; }
+updateZoomLabel();
 document.getElementById("zoomOutBtn").addEventListener("click", () => { targetZoom = Math.max(0.68, Math.round((targetZoom - 0.18) * 100) / 100); updateZoomLabel(); });
 zoomResetBtn.addEventListener("click", () => { targetZoom = 1; updateZoomLabel(); });
 document.getElementById("zoomInBtn").addEventListener("click", () => { targetZoom = Math.min(1.5, Math.round((targetZoom + 0.18) * 100) / 100); updateZoomLabel(); });
@@ -584,6 +591,13 @@ function clampToIsland(x, y) {
   };
 }
 
+canvas.addEventListener("wheel", (e) => {
+  if (!roomModal.hidden || !helpPopover.hidden || islandView.hidden) return;
+  e.preventDefault();
+  const delta = e.deltaY > 0 ? -0.1 : 0.1;
+  targetZoom = Math.min(1.5, Math.max(0.68, Math.round((targetZoom + delta) * 100) / 100));
+  updateZoomLabel();
+}, { passive: false });
 canvas.addEventListener("pointerdown", (e) => {
   if (!roomModal.hidden || !helpPopover.hidden) return;
   const p = screenToWorld(e.clientX, e.clientY);
@@ -611,7 +625,9 @@ window.addEventListener("keydown", (e) => {
     return;
   }
   if (e.key === "Escape") { if (!roomModal.hidden) { if (currentSubItem && currentRoom) openRoom(currentRoom); else closeModal(); } else if (!helpPopover.hidden) toggleHelp(false); return; }
-  if (!roomModal.hidden) return;
+  const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : "";
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (e.target && e.target.isContentEditable)) return;
+  if (!roomModal.hidden || islandView.hidden) return;
   keys[e.key.toLowerCase()] = true;
   if (e.key.toLowerCase() === "b") toggleBike();
   if (e.key.toLowerCase() === "h") honkHorn();
@@ -1011,6 +1027,7 @@ const gameBtn = document.getElementById("gameBtn"), gameHud = document.getElemen
 const ghScore = document.getElementById("ghScore"), ghComboWrap = document.getElementById("ghComboWrap"), ghCombo = document.getElementById("ghCombo"), ghTime = document.getElementById("ghTime"), ghBest = document.getElementById("ghBest");
 const BEST_KEY = "sumit_chai_run_best";
 function honkHorn() {
+  if (!player.riding) { showUiToast("Press B to ride the bike first!"); return; }
   ensureAudio();
   if (audioCtx && audioCtx.state === "running") {
     playTone(440, 0.14, 0.055, "square");
@@ -1369,6 +1386,13 @@ function getCmdActions() {
     { label: "Festival Lanterns on Island (Mumbai/Kolkata)", cat: "Weather", run: () => setIslandWeather("festival", true) },
     { label: "Trigger Idle Scene Now (Skip 10s Wait)", cat: "Interactive", run: () => { if (islandView.hidden) enterIsland(); if (player.riding) toggleBike(); if (!["snow", "rain", "coffee"].includes(islandWeather)) setIslandWeather("snow", false); idleTimer = IDLE_THRESHOLD + 2.5; showUiToast("Idle scene triggered!"); } },
     { label: "Clear Island Weather", cat: "Weather", run: () => setIslandWeather("clear", false) },
+    { label: "Reset Island Progress (Badges & Rooms)", cat: "Island", run: () => {
+      visitedRooms.clear();
+      orbs.forEach((o) => { o.collected = false; });
+      try { localStorage.removeItem(VISITED_KEY); localStorage.removeItem(BADGES_KEY); } catch {}
+      updateProgress();
+      showUiToast("Island progress reset! Ready to explore again.");
+    } },
     { label: "Open Impact Citadel", cat: "Portfolio", run: () => openRoom("impact") },
     { label: "Open Experience Hall (11 Roles)", cat: "Portfolio", run: () => openRoom("experience") },
     { label: "Open Credentials & 12 Certs", cat: "Portfolio", run: () => openRoom("credentials") },
